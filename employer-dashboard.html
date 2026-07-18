@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employer Dashboard | Phoenix Infraub Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1E3A8A', secondary: '#F97316', dark: '#1F2937', light: '#F8FAFC' },
+                    fontFamily: { sans: ['Plus Jakarta Sans','Inter','sans-serif'], heading: ['Plus Jakarta Sans','Poppins','sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+        .font-heading { font-family: 'Plus Jakarta Sans', 'Poppins', sans-serif; }
+        .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+        * { scrollbar-width: thin; scrollbar-color: #cbd5e1 #f1f5f9; }
+        *::-webkit-scrollbar { width: 6px; height: 6px; }
+        *::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#f8fafc] text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-[300] pointer-events-none translate-x-[150%] opacity-0 transition-all duration-500">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 min-w-[300px]">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i id="toast-icon" class="fas fa-check"></i></div>
+            <div class="flex-1">
+                <p id="toast-msg" class="text-sm font-medium">Success!</p>
+                <p id="toast-sub" class="text-[11px] text-white/60">Done</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Close Job Modal -->
+    <div id="close-job-modal" class="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-[6px] hidden flex justify-center items-center p-4">
+        <div class="bg-white rounded-[20px] shadow-2xl w-full max-w-[420px] p-7 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-4 text-xl"><i class="fas fa-triangle-exclamation"></i></div>
+            <h3 class="font-heading font-bold text-[18px] text-slate-900 mb-2">Close this job posting?</h3>
+            <p class="text-[13px] text-slate-500 mb-6 leading-relaxed" id="close-job-modal-text">This will permanently remove the job and its applications. Cannot be undone.</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeCloseModal()" class="h-10 px-5 rounded-xl border border-slate-200 bg-white text-sm font-semibold hover:bg-slate-50">Cancel</button>
+                <button id="confirm-close-job-btn" class="h-10 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold">Yes, Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-[300px] bg-white border-r border-slate-200 flex flex-col h-full z-30 flex-shrink-0 fixed lg:static inset-y-0 left-0 -translate-x-full lg:translate-x-0 transition-transform duration-300">
+        <div class="h-[72px] px-6 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white shadow border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                    <img src="assets/images/logo_icon.jpeg" alt="Phoenix Logo" class="w-full h-full object-contain" onerror="this.style.display='none'">
+                </div>
+                <span class="text-[22px] font-heading font-extrabold tracking-tight text-primary">PHOENIX</span>
+            </div>
+            <button class="lg:hidden w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center" onclick="toggleSidebar()"><i class="fas fa-times text-xs"></i></button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-6 px-4 space-y-6">
+            <div>
+                <p class="px-3 mb-3 text-[10px] font-bold tracking-[0.14em] text-slate-400 uppercase">Company Menu</p>
+                <ul class="space-y-1.5" id="sidebar-nav">
+                    <li><button data-tab="tab-overview" class="sidebar-btn active w-full flex items-center gap-3 px-4 py-3.5 bg-primary text-white rounded-2xl font-semibold shadow-lg shadow-blue-600/20 transition text-left"><i class="fas fa-th-large w-5 text-center"></i> Dashboard</button></li>
+                    <li><button data-tab="tab-post" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-primary rounded-2xl font-medium transition text-left"><i class="fas fa-plus-circle w-5 text-center"></i> Post a Job <span class="ml-auto text-[10px] bg-orange-50 text-secondary border border-orange-100 px-2 py-0.5 rounded-full font-bold">NEW</span></button></li>
+                    <li><button data-tab="tab-active" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-primary rounded-2xl font-medium transition text-left"><i class="fas fa-bullhorn w-5 text-center"></i> Active Postings</button></li>
+                    <li><button data-tab="tab-applicants" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-primary rounded-2xl font-medium transition text-left"><i class="fas fa-users w-5 text-center"></i> Applicants</button></li>
+                    <li><button data-tab="tab-analytics" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-primary rounded-2xl font-medium transition text-left"><i class="fas fa-chart-pie w-5 text-center"></i> Analytics</button></li>
+                    <li><button data-tab="tab-settings" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:bg-slate-50 hover:text-primary rounded-2xl font-medium transition text-left"><i class="fas fa-gear w-5 text-center"></i> Company Settings</button></li>
+                </ul>
+            </div>
+
+            <div class="mx-1 p-4 rounded-2xl bg-slate-900 text-white relative overflow-hidden">
+                <div class="flex items-center justify-between mb-3"><p class="text-[11px] font-bold tracking-widest uppercase text-white/60">Hiring Pipeline</p><span class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-layer-group text-[10px]"></i></span></div>
+                <div class="space-y-3">
+                    <div><div class="flex justify-between text-[11px] mb-1"><span class="text-white/60">Total Applications</span><span id="pipeline-total" class="font-bold">0</span></div><div class="h-1.5 bg-white/10 rounded-full overflow-hidden"><div id="pipeline-bar" class="h-full bg-gradient-to-r from-blue-400 to-indigo-400 rounded-full transition-all" style="width:0%"></div></div></div>
+                    <div class="grid grid-cols-3 gap-2 text-center pt-2">
+                        <div class="bg-white/5 rounded-xl py-2 border border-white/10"><p id="pipe-new" class="font-bold text-sm">0</p><p class="text-[9px] uppercase text-white/50">New</p></div>
+                        <div class="bg-white/5 rounded-xl py-2 border border-white/10"><p id="pipe-short" class="font-bold text-sm">0</p><p class="text-[9px] uppercase text-white/50">Short</p></div>
+                        <div class="bg-white/5 rounded-xl py-2 border border-white/10"><p id="pipe-hired" class="font-bold text-sm">0</p><p class="text-[9px] uppercase text-white/50">Hired</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-blue-600 text-white flex items-center justify-center font-bold shadow" id="sidebar-company-logo">CO</div>
+                <div class="flex-1 min-w-0"><p id="sidebar-company-name" class="text-sm font-semibold truncate">Company</p><p class="text-[11px] text-slate-500 flex items-center gap-1"><span class="w-2 h-2 bg-emerald-500 rounded-full inline-block"></span> Hiring • Active</p></div>
+            </div>
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition text-sm font-medium"><i class="fas fa-arrow-right-from-bracket w-5 text-center"></i> Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+        <header class="h-[72px] bg-white/80 glass border-b border-slate-200 flex items-center justify-between px-6 lg:px-8 z-20 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center" onclick="toggleSidebar()"><i class="fas fa-bars text-sm"></i></button>
+                <div>
+                    <h2 class="font-heading font-bold text-[18px] lg:text-[20px] text-slate-900 leading-tight" id="employer-header">Company Dashboard</h2>
+                    <p class="text-[12px] text-slate-500 hidden lg:block">Manage jobs, track applicants, hire faster</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button data-tab="tab-post" class="quick-post-btn hidden md:flex h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-black transition items-center gap-2"><i class="fas fa-plus text-[10px]"></i> New Job</button>
+                <button class="w-10 h-10 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-600 relative"><i class="fas fa-bell text-sm"></i><span id="notif-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full border-2 border-white flex items-center justify-center">0</span></button>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-blue-600 text-white flex items-center justify-center font-bold shadow" id="employer-avatar">CO</div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#f8fafc]">
+
+            <!-- TAB OVERVIEW -->
+            <div id="tab-overview" class="tab-content block space-y-8">
+                <div class="relative rounded-[28px] bg-gradient-to-br from-primary via-blue-800 to-indigo-900 p-8 lg:p-10 text-white overflow-hidden shadow-xl">
+                    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full blur-[80px] -translate-y-1/2 translate-x-1/3"></div>
+                    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-secondary/20 rounded-full blur-[60px] translate-y-1/2 -translate-x-1/4"></div>
+                    <div class="relative grid lg:grid-cols-[1.6fr_0.9fr] gap-8 items-center">
+                        <div>
+                            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-3 py-1 text-[11px] font-semibold mb-4"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> HIRING MODE ACTIVE</div>
+                            <h1 class="font-heading font-bold text-[28px] lg:text-[36px] leading-tight mb-3" id="banner-title">Let's hire your next star performer 🚀</h1>
+                            <p class="text-blue-100 text-[14px] leading-relaxed max-w-xl">Post detailed jobs with skills & perks — candidates see everything in a premium modal. Jobs with perks get 3x more applications.</p>
+                            <div class="flex flex-wrap gap-3 mt-6">
+                                <button data-tab="tab-post" class="quick-post-btn h-11 px-6 rounded-full bg-white text-primary font-bold text-sm shadow-lg hover:bg-blue-50 transition flex items-center gap-2"><i class="fas fa-plus"></i> Post a New Job</button>
+                                <button data-tab="tab-applicants" class="quick-nav-btn h-11 px-6 rounded-full bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/15 transition"><i class="fas fa-users mr-1"></i> Review Applicants</button>
+                            </div>
+                        </div>
+                        <div class="hidden lg:block">
+                            <div class="bg-white/10 backdrop-blur-xl border border-white/20 rounded-[20px] p-5">
+                                <p class="text-xs font-bold tracking-widest uppercase text-white/60 mb-4">Today's Overview</p>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-white rounded-xl p-3"><p class="text-[10px] font-bold text-slate-500 uppercase">Open Jobs</p><p class="text-xl font-bold text-slate-900 mt-1" id="banner-jobs">0</p></div>
+                                    <div class="bg-white rounded-xl p-3"><p class="text-[10px] font-bold text-slate-500 uppercase">Applicants</p><p class="text-xl font-bold text-slate-900 mt-1" id="banner-applicants">0</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm"><div class="w-11 h-11 rounded-xl bg-blue-50 text-primary flex items-center justify-center mb-4"><i class="fas fa-briefcase"></i></div><p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Open Postings</p><h3 id="stat-jobs" class="text-[28px] font-bold mt-1">0</h3></div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm"><div class="w-11 h-11 rounded-xl bg-orange-50 text-secondary flex items-center justify-center mb-4"><i class="fas fa-users"></i></div><p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Total Applicants</p><h3 id="stat-applicants" class="text-[28px] font-bold mt-1">0</h3></div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm"><div class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4"><i class="fas fa-star"></i></div><p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Shortlisted</p><h3 id="stat-shortlisted" class="text-[28px] font-bold mt-1">0</h3><div class="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="stat-short-bar" class="h-full bg-purple-500 transition-all" style="width:0%"></div></div></div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm"><div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4"><i class="fas fa-check-circle"></i></div><p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Hired</p><h3 id="stat-hired" class="text-[28px] font-bold mt-1">0</h3></div>
+                </div>
+
+                <div class="grid lg:grid-cols-[1.3fr_0.9fr] gap-6">
+                    <div class="bg-white rounded-[20px] border border-slate-100 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-100 flex justify-between items-center"><h3 class="font-heading font-bold">Recent Applicants</h3><button data-tab="tab-applicants" class="quick-nav-btn text-xs font-bold text-primary hover:underline">View all →</button></div>
+                        <div id="overview-applicants" class="p-4 space-y-3 max-h-[380px] overflow-y-auto"><p class="p-8 text-center text-sm text-slate-400">Loading...</p></div>
+                    </div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm">
+                        <h3 class="font-bold mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button data-tab="tab-post" class="quick-post-btn w-full flex items-center gap-4 p-4 rounded-2xl border border-slate-100 hover:bg-blue-50/50 text-left"><span class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center"><i class="fas fa-plus"></i></span><div><p class="text-sm font-bold">Post New Job</p><p class="text-[11px] text-slate-500">Add skills & perks</p></div><i class="fas fa-chevron-right text-[10px] ml-auto text-slate-400"></i></button>
+                            <button data-tab="tab-active" class="quick-nav-btn w-full flex items-center gap-4 p-4 rounded-2xl border border-slate-100 hover:bg-orange-50/50 text-left"><span class="w-11 h-11 rounded-xl bg-orange-500 text-white flex items-center justify-center"><i class="fas fa-bullhorn"></i></span><div><p class="text-sm font-bold">Manage Postings</p><p class="text-[11px] text-slate-500">Edit / Close</p></div><i class="fas fa-chevron-right text-[10px] ml-auto"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-sm">
+                    <h3 class="font-bold mb-5 flex items-center gap-2"><i class="fas fa-layer-group text-primary"></i> Hiring Pipeline</h3>
+                    <div class="grid md:grid-cols-4 gap-4">
+                        <div class="rounded-2xl bg-slate-50 border p-4"><h4 class="text-[11px] font-bold uppercase text-slate-400 mb-3">New <span id="count-new" class="ml-2 bg-white border px-2 py-0.5 rounded-full text-[10px]">0</span></h4><div id="col-new" class="space-y-2 min-h-[60px]"></div></div>
+                        <div class="rounded-2xl bg-blue-50/50 border border-blue-100 p-4"><h4 class="text-[11px] font-bold uppercase text-blue-700 mb-3">Shortlisted <span id="count-short" class="ml-2 bg-white border px-2 py-0.5 rounded-full text-[10px]">0</span></h4><div id="col-short" class="space-y-2 min-h-[60px]"></div></div>
+                        <div class="rounded-2xl bg-purple-50/50 border border-purple-100 p-4"><h4 class="text-[11px] font-bold uppercase text-purple-700 mb-3">Interview <span id="count-interview" class="ml-2 bg-white border px-2 py-0.5 rounded-full text-[10px]">0</span></h4><div id="col-interview" class="space-y-2 min-h-[60px]"></div></div>
+                        <div class="rounded-2xl bg-emerald-50/50 border border-emerald-100 p-4"><h4 class="text-[11px] font-bold uppercase text-emerald-700 mb-3">Hired <span id="count-hired" class="ml-2 bg-white border px-2 py-0.5 rounded-full text-[10px]">0</span></h4><div id="col-hired" class="space-y-2 min-h-[60px]"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POST -->
+            <div id="tab-post" class="tab-content hidden max-w-5xl mx-auto w-full">
+                <div class="bg-white rounded-[24px] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-8 border-b bg-gradient-to-r from-blue-50/80 to-white flex justify-between items-center flex-wrap gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl bg-primary text-white flex items-center justify-center text-xl"><i class="fas fa-briefcase"></i></div>
+                            <div><h3 class="font-bold text-2xl" id="form-main-title">Post a New Job</h3><p class="text-xs text-slate-500 mt-1">Detailed jobs get 3x more visibility</p></div>
+                        </div>
+                        <button id="cancel-edit-btn" class="hidden h-10 px-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-bold">Cancel Edit</button>
+                    </div>
+                    <div class="p-8">
+                        <form id="post-job-form" class="space-y-6">
+                            <input type="hidden" id="edit-job-id">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Job Title *</label><input type="text" id="job-title" required placeholder="Senior Developer" class="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-primary outline-none text-sm"></div>
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Industry *</label><input type="text" id="job-industry" required placeholder="Information Technology" class="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-sm"></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Job Type *</label><select id="job-type" required class="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm"><option value="" disabled selected>Select</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option><option>On-site</option><option>Hybrid</option></select></div>
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Location *</label><input type="text" id="job-location" required placeholder="Surat / Ahmedabad / Hybrid" class="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm"></div>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Salary ₹</label><div class="flex gap-2"><input type="number" id="salary-min" placeholder="Min" class="w-full h-12 px-3 rounded-xl border bg-slate-50 text-sm"><span class="self-center text-slate-400">-</span><input type="number" id="salary-max" placeholder="Max" class="w-full h-12 px-3 rounded-xl border bg-slate-50 text-sm"></div></div>
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Experience *</label><select id="job-experience" required class="w-full h-12 px-4 rounded-xl border bg-slate-50 text-sm"><option value="" disabled selected>Select</option><option>Fresher</option><option>1-2 years</option><option>3-5 years</option><option>5-10 years</option><option>10+ years</option></select></div>
+                                <div class="grid grid-cols-2 gap-3"><div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Openings</label><input type="number" id="job-openings" value="1" min="1" class="w-full h-12 px-4 rounded-xl border bg-slate-50 text-sm"></div><div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Deadline</label><input type="date" id="job-deadline" class="w-full h-12 px-3 rounded-xl border bg-slate-50 text-sm"></div></div>
+                            </div>
+                            <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Skills – Enter or comma</label><div class="w-full min-h-[52px] p-2 rounded-xl border bg-slate-50 focus-within:bg-white focus-within:border-primary flex flex-wrap gap-2"><div id="skills-chip-container" class="flex flex-wrap gap-2"></div><input type="text" id="job-skills-input" placeholder="JavaScript, React..." class="flex-1 min-w-[180px] bg-transparent outline-none text-sm p-1"></div></div>
+                            <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Job Description *</label><textarea id="job-description" required rows="5" placeholder="Describe role..." class="w-full p-4 rounded-xl border bg-slate-50 focus:bg-white text-sm"></textarea><p id="desc-counter" class="text-[10px] text-slate-400 mt-1">0 chars</p></div>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Requirements *</label><textarea id="job-requirements" required rows="4" placeholder="Education..." class="w-full p-4 rounded-xl border bg-slate-50 text-sm"></textarea></div>
+                                <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Perks & Benefits</label><textarea id="job-perks" rows="4" placeholder="Health insurance, WFH..." class="w-full p-4 rounded-xl border bg-slate-50 text-sm"></textarea></div>
+                            </div>
+                            <div class="pt-4 border-t flex justify-end"><button type="submit" id="post-btn" class="h-12 px-8 rounded-xl bg-primary hover:bg-blue-800 text-white font-bold shadow-lg flex items-center gap-2"><i class="fas fa-paper-plane text-xs"></i> Publish Job</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE -->
+            <div id="tab-active" class="tab-content hidden">
+                <div class="bg-white rounded-[20px] border shadow-sm overflow-hidden">
+                    <div class="p-6 border-b flex justify-between items-center bg-slate-50/50"><h3 class="font-bold flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm"><i class="fas fa-bullhorn"></i></span> My Active Postings</h3><button onclick="loadJobs()" class="h-9 px-4 rounded-full bg-slate-900 text-white text-xs font-bold"><i class="fas fa-rotate mr-1"></i> Refresh</button></div>
+                    <div id="employer-active-jobs" class="p-5 grid gap-3 bg-[#f8fafc] min-h-[200px]"><p class="p-10 text-center text-slate-500">Loading...</p></div>
+                </div>
+            </div>
+
+            <!-- APPLICANTS -->
+            <div id="tab-applicants" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-[20px] border shadow-sm overflow-hidden">
+                    <div class="p-6 border-b flex flex-wrap gap-4 justify-between items-center bg-slate-50/50">
+                        <h3 class="font-bold flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm"><i class="fas fa-users"></i></span> Received Applications</h3>
+                        <div class="flex gap-2">
+                            <input id="filter-applicants-input" type="text" placeholder="Search..." class="h-9 px-4 rounded-full border text-xs w-[200px]" oninput="filterApplicants(this.value)">
+                            <select id="filter-status" class="h-9 px-3 rounded-full border text-xs font-semibold bg-white" onchange="filterByStatus(this.value)"><option value="all">All</option><option value="Under Review">Under Review</option><option value="Shortlisted">Shortlisted</option><option value="Interviewing">Interviewing</option><option value="Hired">Hired</option></select>
+                            <button onclick="loadApplicants()" class="h-9 px-4 rounded-full bg-white border text-xs font-bold">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="recent-applicants-list" class="p-5 space-y-3 bg-[#f8fafc] min-h-[200px]"><p class="text-center text-sm py-10 text-slate-400">Loading...</p></div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS -->
+            <div id="tab-analytics" class="tab-content hidden space-y-6">
+                <h3 class="font-bold text-2xl">Hiring Analytics</h3>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-[20px] border p-6">
+                        <h4 class="font-bold text-sm mb-4">Applications Per Job</h4>
+                        <div class="flex items-end gap-2 h-[120px]" id="chart-bars">
+                            <div class="flex-1 bg-slate-100 rounded-t-lg h-[40%]"></div><div class="flex-1 bg-slate-100 h-[70%] rounded-t-lg"></div><div class="flex-1 bg-primary h-[90%] rounded-t-lg"></div><div class="flex-1 bg-slate-100 h-[60%] rounded-t-lg"></div><div class="flex-1 bg-orange-400 h-[80%] rounded-t-lg"></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-[20px] border p-6"><h4 class="font-bold text-sm mb-4">Pipeline Health</h4><div id="pipeline-health" class="space-y-3 text-xs"></div></div>
+                    <div class="bg-slate-900 text-white rounded-[20px] p-6 relative overflow-hidden"><h4 class="font-bold">Pro Tip</h4><p class="text-sm text-white/70 mt-3">Jobs with salary range + perks get 2.8x more applicants.</p><button data-tab="tab-post" class="quick-post-btn mt-4 bg-white text-slate-900 text-xs font-bold px-4 py-2 rounded-full">Post Optimized Job →</button></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="tab-settings" class="tab-content hidden space-y-6 max-w-4xl">
+                <h3 class="font-bold text-2xl">Company Settings</h3>
+                <div class="bg-white rounded-[20px] border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100"><h4 class="font-bold flex items-center gap-2"><i class="fas fa-building text-slate-400"></i> Company Profile</h4></div>
+                    <div class="p-6 grid md:grid-cols-2 gap-4">
+                        <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Current Company Name</label><div id="current-company-display" class="min-h-11 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-700">Company</div></div>
+                        <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">New Company Name</label><input id="new-company-name" type="text" placeholder="Enter new company name" class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-primary focus:bg-white"></div>
+                        <div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Current Password</label><input id="company-current-password" type="password" placeholder="Required for security" class="w-full h-11 px-4 rounded-xl border border-slate-200 bg-slate-50 text-sm outline-none focus:border-primary focus:bg-white"></div>
+                        <div class="flex items-end justify-end"><button onclick="updateCompanyName()" id="btn-update-company" class="h-11 px-6 rounded-xl bg-primary hover:bg-blue-800 text-white font-bold text-sm flex items-center gap-2"><i class="fas fa-save text-xs"></i> Rename Company</button></div>
+                        <p class="md:col-span-2 text-xs text-slate-500"><i class="fas fa-shield-alt text-emerald-500 mr-1"></i> Your password is required before company name changes. Existing jobs and applications will be updated too.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[20px] border border-red-100 shadow-sm overflow-hidden">
+                    <div class="p-6"><h4 class="font-bold text-red-600 flex items-center gap-2"><i class="fas fa-triangle-exclamation"></i> Danger Zone</h4><p class="text-xs text-slate-500 mt-1">Delete your employer account, all jobs, and all related applications permanently.</p><div class="mt-4 grid md:grid-cols-[1fr_auto] gap-3 items-end"><div><label class="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Current Password</label><input id="delete-employer-password" type="password" placeholder="Required to delete account" class="w-full h-10 px-4 rounded-xl border border-red-200 bg-red-50/40 text-sm outline-none focus:border-red-500 focus:bg-white"></div><button onclick="deleteEmployerAccount()" id="btn-delete-employer" class="h-10 px-5 rounded-xl bg-red-50 border border-red-200 text-red-600 font-bold text-xs hover:bg-red-100">Delete Account</button></div></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+<script>
+// ----- Helpers -----
+function getHeaders(){ 
+    const t = localStorage.getItem('token')||''; 
+    return { 'Content-Type':'application/json', 'Authorization':'Bearer '+t }; 
+}
+if (typeof API_HEADERS === 'undefined') { window.API_HEADERS = getHeaders; }
+
+function checkAuth(){ 
+    const token = localStorage.getItem('token');
+    if(!token){ 
+        console.warn('No token, redirecting to login');
+        window.location.href='index.html'; 
+        return false; 
+    } 
+    return true; 
+}
+function logout(){ localStorage.clear(); window.location.href='index.html'; }
+function toggleSidebar(){ 
+    const sb=document.getElementById('sidebar'); 
+    sb.classList.toggle('-translate-x-full'); 
+}
+let toastTimer=null;
+function showToast(msg,isError,sub){
+    const toast=document.getElementById('toast');
+    if(toastTimer) clearTimeout(toastTimer);
+    document.getElementById('toast-msg').textContent=msg;
+    document.getElementById('toast-sub').textContent=sub|| (isError?'Error':'Done');
+    const ic=document.getElementById('toast-icon');
+    ic.className=isError?'fas fa-exclamation-circle':'fas fa-check-circle';
+    toast.firstElementChild.classList.remove('bg-red-600','bg-slate-900');
+    toast.firstElementChild.classList.add(isError?'bg-red-600':'bg-slate-900');
+    toast.classList.remove('translate-x-[150%]','opacity-0');
+    toast.classList.add('translate-x-0','opacity-100');
+    toastTimer=setTimeout(()=>{
+        toast.classList.add('translate-x-[150%]','opacity-0');
+        toast.classList.remove('translate-x-0','opacity-100');
+    },5000);
+}
+
+function showTab(tabId){
+    // hide all
+    document.querySelectorAll('.tab-content').forEach(el=>{
+        el.classList.add('hidden'); el.classList.remove('block');
+    });
+    const target=document.getElementById(tabId);
+    if(target){ target.classList.remove('hidden'); target.classList.add('block'); }
+    // sidebar active
+    document.querySelectorAll('.sidebar-btn').forEach(b=>{
+        b.classList.remove('bg-primary','text-white','shadow-lg','shadow-blue-600/20');
+        b.classList.add('text-slate-500');
+    });
+    const activeBtn=document.querySelector(`.sidebar-btn[data-tab="${tabId}"]`);
+    if(activeBtn){
+        activeBtn.classList.remove('text-slate-500');
+        activeBtn.classList.add('bg-primary','text-white','shadow-lg','shadow-blue-600/20');
+    }
+    // mobile close
+    if(window.innerWidth<1024){
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+    }
+}
+
+function closeCloseModal(){
+    document.getElementById('close-job-modal').classList.add('hidden');
+    document.getElementById('close-job-modal').classList.remove('flex');
+    pendingCloseId=null;
+}
+
+// ----- Skills -----
+let skillsList=[];
+function renderSkillsChips(){
+    const c=document.getElementById('skills-chip-container');
+    if(!c) return;
+    c.innerHTML='';
+    skillsList.forEach((s,i)=>{
+        const span=document.createElement('span');
+        span.className='inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full text-xs font-semibold';
+        span.innerHTML=`${escapeHtml(s)} <button type="button" onclick="removeSkill(${i})" class="w-4 h-4 rounded-full bg-indigo-200 flex items-center justify-center text-[10px]">×</button>`;
+        c.appendChild(span);
+    });
+}
+function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+window.removeSkill=function(i){ skillsList.splice(i,1); renderSkillsChips(); };
+function addSkill(raw){
+    let s=raw.trim().replace(/,$/,'');
+    if(!s) return;
+    if(skillsList.map(x=>x.toLowerCase()).includes(s.toLowerCase())) return;
+    skillsList.push(s);
+    renderSkillsChips();
+}
+
+// ----- Jobs -----
+let pendingCloseId=null;
+function openCloseModal(id, title){
+    pendingCloseId=id;
+    document.getElementById('close-job-modal-text').textContent = title ? `Remove "${title}" and all its applications?` : 'Remove this job posting?';
+    const m=document.getElementById('close-job-modal');
+    m.classList.remove('hidden'); m.classList.add('flex');
+}
+function cancelEdit(){
+    document.getElementById('edit-job-id').value='';
+    document.getElementById('form-main-title').textContent='Post a New Job';
+    document.getElementById('post-btn').innerHTML='<i class="fas fa-paper-plane text-xs"></i> Publish Job';
+    document.getElementById('cancel-edit-btn').classList.add('hidden');
+    document.getElementById('post-job-form').reset();
+    skillsList=[]; renderSkillsChips();
+    document.getElementById('desc-counter').textContent='0 chars';
+}
+
+let allApplicants=[];
+function filterApplicants(query){
+    const q=query.toLowerCase();
+    const filtered=allApplicants.filter(a=> (a.candidateName+' '+a.jobTitle+' '+a.status).toLowerCase().includes(q));
+    renderApplicants(filtered);
+}
+function filterByStatus(status){
+    if(status==='all') renderApplicants(allApplicants);
+    else renderApplicants(allApplicants.filter(a=>a.status===status));
+}
+function renderApplicants(list){
+    const container=document.getElementById('recent-applicants-list');
+    const overview=document.getElementById('overview-applicants');
+    if(!list || list.length===0){
+        container.innerHTML=`<div class="py-12 text-center"><div class="w-14 h-14 rounded-2xl bg-white border flex items-center justify-center mx-auto mb-3"><i class="fas fa-inbox text-slate-400"></i></div><p class="text-sm font-bold">No applicants</p></div>`;
+        if(overview) overview.innerHTML=container.innerHTML;
+        return;
+    }
+    let html='';
+    list.forEach(app=>{
+        const badgeMap={
+            'Hired':'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Shortlisted':'bg-blue-50 text-blue-700 border-blue-200',
+            'Interviewing':'bg-purple-50 text-purple-700 border-purple-200',
+            'Under Review':'bg-amber-50 text-amber-700 border-amber-200'
+        };
+        const badge=badgeMap[app.status]||badgeMap['Under Review'];
+        const safeName=(app.candidateName||'Candidate').replace(/'/g,'');
+        html+=`
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-sm transition-all">
+            <div class="flex gap-4">
+                <div class="w-12 h-12 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold flex-shrink-0">${(app.candidateName||'CA').substring(0,2).toUpperCase()}</div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex justify-between gap-3 flex-wrap">
+                        <div><h4 class="font-bold text-sm">${escapeHtml(app.candidateName)}</h4><p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wide">Applied for: <span class="text-primary">${escapeHtml(app.jobTitle)}</span> • ${new Date(app.dateApplied).toLocaleDateString()}</p></div>
+                        <span class="px-3 py-1 rounded-full border text-[11px] font-bold ${badge}">${escapeHtml(app.status)}</span>
+                    </div>
+                    <div class="flex gap-2 mt-3 flex-wrap">
+                        <select onchange="updateStatus('${app._id}', this.value)" class="h-9 px-3 rounded-full border text-xs font-bold bg-white">
+                            <option value="Under Review" ${app.status==='Under Review'?'selected':''}>Under Review</option>
+                            <option value="Shortlisted" ${app.status==='Shortlisted'?'selected':''}>Shortlisted</option>
+                            <option value="Interviewing" ${app.status==='Interviewing'?'selected':''}>Interviewing</option>
+                            <option value="Hired" ${app.status==='Hired'?'selected':''}>Hired</option>
+                            <option value="Rejected">Reject</option>
+                        </select>
+                        <button onclick="viewResume('${app._id}', '${(app.resumePath||'').replace(/'/g,'')}')" class="h-9 px-4 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-black"><i class="fas fa-file-lines mr-1"></i> View Resume</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    });
+    container.innerHTML=html;
+    if(overview){
+        // show only first 3 in overview
+        const overviewHtml = list.slice(0,3).map(app=>`
+            <div class="bg-white border rounded-xl p-3 flex gap-3 items-center"><div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${(app.candidateName||'CA').substring(0,2).toUpperCase()}</div><div class="flex-1 min-w-0"><p class="text-xs font-bold truncate">${escapeHtml(app.candidateName)}</p><p class="text-[10px] text-slate-500 truncate">${escapeHtml(app.jobTitle)}</p></div><span class="text-[10px] font-bold px-2 py-1 rounded-full bg-blue-50 text-blue-700">${escapeHtml(app.status)}</span></div>
+        `).join('');
+        overview.innerHTML = overviewHtml || '<p class="p-4 text-center text-xs text-slate-400">No recent applicants</p>';
+    }
+}
+
+async function loadJobs(){
+    const list=document.getElementById('employer-active-jobs');
+    try{
+        const res=await fetch('/api/employer/jobs',{ headers: getHeaders() });
+        const data=await res.json();
+        if(!data.success) throw new Error('No jobs');
+        const jobs=data.jobs||[];
+        const activeJobs=jobs.filter(j=>j.status==='Active');
+        document.getElementById('stat-jobs').textContent=activeJobs.length;
+        document.getElementById('banner-jobs').textContent=activeJobs.length;
+        if(jobs.length===0){
+            list.innerHTML=`<div class="py-12 text-center"><p class="text-sm font-bold">No jobs yet</p><button data-tab="tab-post" class="quick-post-btn mt-4 h-9 px-5 rounded-full bg-primary text-white text-xs font-bold">Post Job</button></div>`;
+            bindQuickButtons();
+            return;
+        }
+        let html='';
+        jobs.forEach(job=>{
+            const isActive=job.status==='Active';
+            const badgeCls=isActive?'bg-emerald-50 text-emerald-700 border-emerald-200':'bg-slate-100 text-slate-600 border-slate-200';
+            const skills=(job.skills||[]).slice(0,3).map(s=>`<span class="px-2 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 text-[10px] font-semibold">${escapeHtml(s)}</span>`).join('');
+            html+=`
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:shadow-sm transition">
+                <div class="flex justify-between gap-4 flex-wrap">
+                    <div class="flex-1 min-w-[240px]">
+                        <h4 class="font-bold text-[15px]">${escapeHtml(job.title)}</h4>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHtml(job.industry||'General')} • ${escapeHtml(job.location||'Not specified')} • ${escapeHtml(job.jobType||'Full-time')} • ${new Date(job.datePosted).toLocaleDateString()}</p>
+                        <div class="flex flex-wrap gap-1.5 mt-3">${skills} ${(job.skills||[]).length>3?`<span class="text-[10px] px-2 py-1 rounded-full bg-slate-900 text-white">+${job.skills.length-3}</span>`:''}</div>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeCls}">${escapeHtml(job.status)}</span>
+                        <div class="flex gap-2 mt-1">
+                            <button onclick="editJob('${job._id}')" class="h-8 px-3 rounded-full bg-white border text-xs font-bold hover:bg-slate-50">Edit</button>
+                            <button onclick="showTab('tab-applicants'); loadApplicants();" class="h-8 px-3 rounded-full bg-slate-900 text-white text-xs font-bold">Applicants</button>
+                            <button onclick="openCloseModal('${job._id}','${escapeHtml(job.title).replace(/'/g,'')}')" class="h-8 px-3 rounded-full bg-red-50 border border-red-200 text-red-600 text-xs font-bold">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        });
+        list.innerHTML=html;
+    }catch(e){
+        list.innerHTML=`<div class="py-10 text-center text-sm text-red-500">Failed to load jobs <button onclick="loadJobs()" class="underline text-primary ml-2">Retry</button></div>`;
+        console.error(e);
+    }
+}
+
+async function loadApplicants(){
+    try{
+        const res=await fetch('/api/employer/applicants',{ headers: getHeaders() });
+        const data=await res.json();
+        if(!data.success) throw new Error('Failed');
+        allApplicants=data.apps||[];
+        const total=allApplicants.length;
+        const shortlisted=allApplicants.filter(a=>a.status==='Shortlisted').length;
+        const interviewing=allApplicants.filter(a=>a.status==='Interviewing').length;
+        const hired=allApplicants.filter(a=>a.status==='Hired').length;
+        const newCount=allApplicants.filter(a=>a.status==='Under Review').length;
+
+        document.getElementById('stat-applicants').textContent=total;
+        document.getElementById('banner-applicants').textContent=total;
+        document.getElementById('stat-shortlisted').textContent=shortlisted;
+        document.getElementById('stat-hired').textContent=hired;
+        document.getElementById('pipeline-total').textContent=total;
+        document.getElementById('pipe-new').textContent=newCount;
+        document.getElementById('pipe-short').textContent=shortlisted;
+        document.getElementById('pipe-hired').textContent=hired;
+        document.getElementById('count-new').textContent=newCount;
+        document.getElementById('count-short').textContent=shortlisted;
+        document.getElementById('count-interview').textContent=interviewing;
+        document.getElementById('count-hired').textContent=hired;
+        document.getElementById('notif-badge').textContent=newCount>9?'9+':newCount;
+        document.getElementById('pipeline-bar').style.width= total? Math.min(100, (total/20)*100)+'%' : '0%';
+        document.getElementById('stat-short-bar').style.width= total? (shortlisted/total*100)+'%' : '0%';
+
+        // pipeline board
+        ['new','short','interview','hired'].forEach(k=>{ const el=document.getElementById('col-'+k); if(el) el.innerHTML=''; });
+        allApplicants.slice(0,16).forEach(app=>{
+            let col='new';
+            if(app.status==='Shortlisted') col='short';
+            else if(app.status==='Interviewing') col='interview';
+            else if(app.status==='Hired') col='hired';
+            const board=document.getElementById('col-'+col);
+            if(board) board.innerHTML+=`<div class="bg-white border rounded-xl p-3 text-xs shadow-sm"><p class="font-bold truncate">${escapeHtml(app.candidateName)}</p><p class="text-[10px] text-slate-500 truncate">${escapeHtml(app.jobTitle)}</p></div>`;
+        });
+
+        document.getElementById('pipeline-health').innerHTML=`
+            <div class="flex justify-between text-xs"><span>New</span><span class="font-bold">${newCount}</span></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-blue-500 rounded-full" style="width:${total?newCount/total*100:0}%"></div></div>
+            <div class="flex justify-between text-xs mt-3"><span>Shortlisted</span><span class="font-bold">${shortlisted}</span></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-purple-500 rounded-full" style="width:${total?shortlisted/total*100:0}%"></div></div>
+            <div class="flex justify-between text-xs mt-3"><span>Interviewing</span><span class="font-bold">${interviewing}</span></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-orange-500 rounded-full" style="width:${total?interviewing/total*100:0}%"></div></div>
+            <div class="flex justify-between text-xs mt-3"><span>Hired</span><span class="font-bold">${hired}</span></div><div class="h-2 bg-slate-100 rounded-full"><div class="h-full bg-emerald-500 rounded-full" style="width:${total?hired/total*100:0}%"></div></div>
+        `;
+
+        const chartBars=document.getElementById('chart-bars');
+        if(chartBars){
+            const counts={};
+            allApplicants.forEach(a=>{ const key=a.jobTitle||'Untitled'; counts[key]=(counts[key]||0)+1; });
+            const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+            const max=Math.max(1,...entries.map(e=>e[1]));
+            chartBars.innerHTML = entries.length ? entries.map(([title,count],i)=>`<div class="flex-1 flex flex-col justify-end items-center gap-2 min-w-0"><div class="w-full rounded-t-lg ${i===0?'bg-primary':'bg-slate-200'}" style="height:${Math.max(12,(count/max)*100)}%"></div><span class="text-[10px] text-slate-500 truncate max-w-[70px]" title="${escapeHtml(title)}">${escapeHtml(title)}</span><b class="text-[10px]">${count}</b></div>`).join('') : '<div class="w-full text-center text-xs text-slate-400 self-center">No applications yet</div>';
+        }
+
+        renderApplicants(allApplicants);
+    }catch(e){
+        console.error(e);
+        document.getElementById('recent-applicants-list').innerHTML=`<p class="text-center text-sm text-red-500 py-8">Failed to load <button onclick="loadApplicants()" class="underline">Retry</button></p>`;
+    }
+}
+
+async function viewResume(appId, resumePath){
+    if(!resumePath){ alert('No resume'); return; }
+    try{ await fetch(`/api/resume-viewed/${appId}`,{ method:'POST', headers: getHeaders() }); }catch(e){}
+    if(/^https?:\/\//i.test(resumePath)){ window.open(resumePath,'_blank'); return; }
+    let safe=resumePath.replace(/\\/g,'/'); if(!safe.startsWith('/')) safe='/'+safe;
+    try{
+        const r=await fetch(safe,{ headers: getHeaders() });
+        if(!r.ok) throw new Error('Not found');
+        const blob=await r.blob(); const url=URL.createObjectURL(blob); window.open(url,'_blank'); setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(err){ alert('Failed to load resume'); }
+}
+async function updateStatus(id,status){
+    try{
+        const res=await fetch(`/api/employer/applications/${id}/status`,{ method:'PATCH', headers: getHeaders(), body: JSON.stringify({ status }) });
+        const data=await res.json().catch(()=>({}));
+        if(!res.ok) throw new Error(data.message||'Failed');
+        if(data.deleted || status==='Rejected') showToast('Applicant rejected and removed', false, 'Application data was removed automatically');
+        else showToast('Status: '+status, false, 'This message will close automatically');
+        loadApplicants();
+    }catch(e){ showToast(e.message||'Failed', true); loadApplicants(); }
+}
+async function editJob(jobId){
+    try{
+        const res=await fetch('/api/employer/jobs',{ headers: getHeaders() });
+        const data=await res.json();
+        const job=(data.jobs||[]).find(j=>j._id===jobId);
+        if(!job){ showToast('Not found', true); return; }
+        document.getElementById('job-title').value=job.title||'';
+        document.getElementById('job-industry').value=job.industry||'';
+        document.getElementById('job-type').value=job.jobType||'';
+        document.getElementById('job-location').value=job.location||'';
+        document.getElementById('salary-min').value=job.salaryMin||'';
+        document.getElementById('salary-max').value=job.salaryMax||'';
+        document.getElementById('job-experience').value=job.experience||'';
+        document.getElementById('job-openings').value=job.openings||1;
+        document.getElementById('job-deadline').value=job.deadline ? new Date(job.deadline).toISOString().split('T')[0] : '';
+        skillsList=job.skills||[]; renderSkillsChips();
+        document.getElementById('job-description').value=job.description||'';
+        document.getElementById('job-requirements').value=job.requirements||'';
+        document.getElementById('job-perks').value=job.perks||'';
+        document.getElementById('edit-job-id').value=job._id;
+        document.getElementById('form-main-title').textContent='Edit Job – '+job.title;
+        document.getElementById('post-btn').innerHTML='<i class="fas fa-save mr-1"></i> Update Job';
+        document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        showTab('tab-post');
+    }catch(e){ showToast('Failed', true); }
+}
+
+async function updateCompanyName(){
+    const companyName=document.getElementById('new-company-name')?.value?.trim();
+    const currentPassword=document.getElementById('company-current-password')?.value?.trim();
+    const btn=document.getElementById('btn-update-company');
+    if(!companyName || !currentPassword){ showToast('Enter new company name and current password', true); return; }
+    const orig=btn.innerHTML; btn.innerHTML='<i class="fas fa-spinner fa-spin text-xs"></i> Updating...'; btn.disabled=true;
+    try{
+        const res=await fetch('/api/employer/profile',{ method:'PATCH', headers:getHeaders(), body:JSON.stringify({ companyName, currentPassword }) });
+        const data=await res.json();
+        if(!res.ok) throw new Error(data.message||'Failed to update company');
+        const updated=data.companyName||companyName;
+        localStorage.setItem('userName', updated);
+        updateCompanyUI(updated);
+        document.getElementById('new-company-name').value='';
+        document.getElementById('company-current-password').value='';
+        showToast('Company renamed successfully! 🎉', false, 'Jobs and applications were updated');
+        loadJobs(); loadApplicants();
+    }catch(e){ showToast(e.message||'Failed to update company', true); }
+    finally{ btn.innerHTML=orig; btn.disabled=false; }
+}
+
+async function deleteEmployerAccount(){
+    const currentPassword=document.getElementById('delete-employer-password')?.value?.trim();
+    const btn=document.getElementById('btn-delete-employer');
+    if(!currentPassword){ showToast('Enter current password to delete account', true); return; }
+    if(!confirm('Delete employer account permanently? This will delete all your jobs and applications.')) return;
+    if(!confirm('Final confirmation: this action cannot be undone.')) return;
+    const orig=btn.innerHTML; btn.innerHTML='Deleting...'; btn.disabled=true;
+    try{
+        const res=await fetch('/api/employer/account',{ method:'DELETE', headers:getHeaders(), body:JSON.stringify({ currentPassword }) });
+        const data=await res.json();
+        if(!res.ok) throw new Error(data.message||'Failed to delete account');
+        showToast('Account deleted', false, 'Redirecting...');
+        localStorage.clear();
+        setTimeout(()=>{ window.location.href='index.html'; },900);
+    }catch(e){ showToast(e.message||'Failed to delete account', true); btn.innerHTML=orig; btn.disabled=false; }
+}
+
+function updateCompanyUI(companyName){
+    document.getElementById('employer-header').textContent=companyName+' Dashboard';
+    document.getElementById('sidebar-company-name').textContent=companyName;
+    const initials=companyName.substring(0,2).toUpperCase();
+    document.getElementById('employer-avatar').textContent=initials;
+    document.getElementById('sidebar-company-logo').textContent=initials;
+    const cur=document.getElementById('current-company-display'); if(cur) cur.textContent=companyName;
+    const banner=document.getElementById('banner-title');
+    if(banner) banner.textContent=`Let's hire your next star, ${companyName.split(' ')[0]} 🚀`;
+}
+
+function bindQuickButtons(){
+    document.querySelectorAll('[data-tab]').forEach(btn=>{
+        btn.addEventListener('click', ()=> showTab(btn.getAttribute('data-tab')));
+    });
+    document.querySelectorAll('.quick-post-btn').forEach(b=> b.addEventListener('click', ()=> showTab('tab-post')));
+    document.querySelectorAll('.quick-nav-btn').forEach(b=> {
+        const tab=b.getAttribute('data-tab');
+        if(tab) b.addEventListener('click', ()=> showTab(tab));
+    });
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+    if(!checkAuth()) return;
+
+    const companyName=localStorage.getItem('userName')||'Company';
+    updateCompanyUI(companyName);
+
+    bindQuickButtons();
+
+    const skillInput=document.getElementById('job-skills-input');
+    if(skillInput){
+        skillInput.addEventListener('keydown', e=>{
+            if(e.key==='Enter' || e.key===','){ e.preventDefault(); addSkill(skillInput.value); skillInput.value=''; }
+            else if(e.key==='Backspace' && !skillInput.value && skillsList.length){ skillsList.pop(); renderSkillsChips(); }
+        });
+        skillInput.addEventListener('blur', ()=>{ if(skillInput.value.trim()){ addSkill(skillInput.value); skillInput.value=''; } });
+    }
+    const desc=document.getElementById('job-description');
+    if(desc) desc.addEventListener('input', ()=> document.getElementById('desc-counter').textContent=desc.value.length+' chars');
+
+    document.getElementById('post-job-form').addEventListener('submit', async e=>{
+        e.preventDefault();
+        const btn=document.getElementById('post-btn');
+        const editId=document.getElementById('edit-job-id').value;
+        const isEdit=!!editId;
+        const payload={
+            title: document.getElementById('job-title').value.trim(),
+            industry: document.getElementById('job-industry').value.trim(),
+            jobType: document.getElementById('job-type').value,
+            location: document.getElementById('job-location').value.trim(),
+            salaryMin: document.getElementById('salary-min').value? parseInt(document.getElementById('salary-min').value): undefined,
+            salaryMax: document.getElementById('salary-max').value? parseInt(document.getElementById('salary-max').value): undefined,
+            experience: document.getElementById('job-experience').value,
+            openings: document.getElementById('job-openings').value? parseInt(document.getElementById('job-openings').value):1,
+            deadline: document.getElementById('job-deadline').value||undefined,
+            skills: skillsList,
+            description: document.getElementById('job-description').value.trim(),
+            requirements: document.getElementById('job-requirements').value.trim(),
+            perks: document.getElementById('job-perks').value.trim()
+        };
+        if(!payload.title || !payload.industry || !payload.jobType || !payload.location){
+            showToast('Fill required fields', true); return;
+        }
+        const orig=btn.innerHTML; btn.innerHTML=isEdit?'Updating...':'Publishing...'; btn.disabled=true;
+        try{
+            const url=isEdit?`/api/employer/jobs/${editId}`:'/api/employer/jobs';
+            const method=isEdit?'PUT':'POST';
+            const res=await fetch(url,{ method, headers: getHeaders(), body: JSON.stringify(payload) });
+            const data=await res.json().catch(()=>({}));
+            if(!res.ok) throw new Error(data.message||'Failed');
+            showToast(isEdit?'Job Updated!':'Job Published! 🎉','', 'Candidates will see skills & perks');
+            document.getElementById('post-job-form').reset();
+            skillsList=[]; renderSkillsChips();
+            document.getElementById('edit-job-id').value='';
+            document.getElementById('form-main-title').textContent='Post a New Job';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('desc-counter').textContent='0 chars';
+            btn.innerHTML='Published!';
+            setTimeout(()=>{ btn.innerHTML=orig; btn.disabled=false; },1500);
+            loadJobs();
+            showTab('tab-active');
+        }catch(err){
+            console.error(err);
+            showToast(err.message||'Failed', true);
+            btn.innerHTML=orig; btn.disabled=false;
+        }
+    });
+
+    document.getElementById('cancel-edit-btn').addEventListener('click', cancelEdit);
+    document.getElementById('confirm-close-job-btn').addEventListener('click', async ()=>{
+        if(!pendingCloseId) return;
+        const btn=document.getElementById('confirm-close-job-btn');
+        btn.textContent='Closing...'; btn.disabled=true;
+        try{
+            const res=await fetch(`/api/employer/jobs/${pendingCloseId}`,{ method:'DELETE', headers: getHeaders() });
+            if(res.ok){ closeCloseModal(); showToast('Job closed'); loadJobs(); }
+            else throw new Error();
+        }catch(e){ showToast('Failed to close', true); }
+        btn.textContent='Yes, Close'; btn.disabled=false;
+    });
+
+    loadJobs();
+    loadApplicants();
+});
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1d0c54dce94fb88',t:'MTc4NDM3MDIwMw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

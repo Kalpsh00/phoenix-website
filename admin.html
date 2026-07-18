@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Phoenix Infraub Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1E3A8A', secondary: '#F97316', dark: '#1F2937', light: '#F8FAFC' },
+                    fontFamily: { sans: ['Plus Jakarta Sans','Inter','sans-serif'], heading: ['Plus Jakarta Sans','Poppins','sans-serif'] },
+                    boxShadow: { soft:'0 2px 20px rgba(0,0,0,0.04)', medium:'0 8px 30px rgba(0,0,0,0.08)' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body{font-family:'Plus Jakarta Sans','Inter',sans-serif}
+        .font-heading{font-family:'Plus Jakarta Sans','Poppins',sans-serif}
+        .glass{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+        *{scrollbar-width:thin;scrollbar-color:#cbd5e1 #f1f5f9}
+        *::-webkit-scrollbar{width:6px;height:6px}
+        *::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+        .kanban-card{transition:all .2s}
+        .kanban-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.08)}
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style id="admin-creative-refresh">
+        body{background:radial-gradient(circle at 18% 0%,rgba(37,99,235,.10),transparent 34%),#f8fafc}
+        #sidebar{background:radial-gradient(circle at 0% 0%,rgba(59,130,246,.30),transparent 28%),radial-gradient(circle at 100% 22%,rgba(249,115,22,.18),transparent 24%),linear-gradient(180deg,#07122d 0%,#0f172a 55%,#111827 100%)!important;border-right:1px solid rgba(148,163,184,.18)!important;box-shadow:18px 0 70px rgba(2,6,23,.18);position:relative;overflow:hidden}
+        #sidebar::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 90%);pointer-events:none}
+        #sidebar>div{position:relative;z-index:1}
+        #sidebar .h-\[72px\]{background:rgba(255,255,255,.96)!important;border-bottom:1px solid rgba(226,232,240,.95)!important;box-shadow:0 16px 40px rgba(2,6,23,.12)}
+        #sidebar .sidebar-btn{position:relative;overflow:hidden;border:1px solid transparent;color:#cbd5e1!important;background:rgba(255,255,255,.02);backdrop-filter:blur(10px)}
+        #sidebar .sidebar-btn i{width:32px!important;height:32px;border-radius:12px;display:inline-flex!important;align-items:center;justify-content:center;background:rgba(255,255,255,.08);color:#93c5fd;transition:.2s ease}
+        #sidebar .sidebar-btn:hover{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.12);color:#fff!important;transform:translateX(3px)}
+        #sidebar .sidebar-btn.active,#sidebar .sidebar-btn.bg-primary{background:linear-gradient(135deg,#2563eb,#1e3a8a)!important;border-color:rgba(255,255,255,.18);color:#fff!important;box-shadow:0 18px 42px rgba(37,99,235,.28)!important}
+        #sidebar .sidebar-btn.active i,#sidebar .sidebar-btn.bg-primary i{background:rgba(255,255,255,.18);color:#fff}
+        #sidebar p.uppercase{color:#64748b!important;letter-spacing:.2em!important}
+        #sidebar .bg-white\/5{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.035))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+        main>header{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(24px);box-shadow:0 14px 50px rgba(15,23,42,.06)}
+        main>header h2{font-size:24px!important;letter-spacing:-.055em;background:linear-gradient(90deg,#0f172a,#1e3a8a,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent!important;font-weight:900!important}
+        .tab-content .group.bg-white,.tab-content>div.bg-white,.tab-content .bg-white.rounded-\[20px\]{border:1px solid rgba(226,232,240,.9)!important;box-shadow:0 18px 55px rgba(15,23,42,.07)!important}
+        #tab-overview>.grid:first-child>div{position:relative;overflow:hidden;border-radius:26px!important;background:linear-gradient(180deg,#fff,#fbfdff)!important}
+        #tab-overview>.grid:first-child>div::after{content:"";position:absolute;right:-36px;top:-36px;width:110px;height:110px;border-radius:999px;background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(249,115,22,.12));pointer-events:none}
+        #toast>div{border:1px solid rgba(255,255,255,.12);background:linear-gradient(135deg,#0f172a,#111827)!important}
+        #admin-email-display{unicode-bidi:normal!important;direction:ltr!important}
+    </style>
+
+    <style id="admin-size-tuning">
+        body{font-size:15.5px}
+        #sidebar{width:318px!important}
+        #sidebar .sidebar-btn{font-size:15px!important;padding:15px 16px!important;border-radius:18px!important}
+        #sidebar .sidebar-btn i{font-size:14px!important}
+        #sidebar p.uppercase{font-size:11px!important}
+        #sidebar .text-sm{font-size:15px!important}
+        #sidebar .text-\[11px\]{font-size:12px!important}
+        main>header{height:78px!important}
+        main>header h2{font-size:26px!important}
+        main>header input{font-size:14px!important}
+        main>header button{font-size:13px!important;padding-left:20px!important;padding-right:20px!important;height:42px!important}
+        .tab-content h3{font-size:22px!important}
+        .tab-content h4{font-size:17px!important}
+        .tab-content table th{font-size:12px!important;letter-spacing:.09em!important;padding-top:15px!important;padding-bottom:15px!important}
+        .tab-content table td{font-size:14px!important;padding-top:18px!important;padding-bottom:18px!important}
+        .tab-content .text-\[13px\]{font-size:14px!important}
+        .tab-content .text-\[12px\]{font-size:13px!important}
+        .tab-content .text-\[11px\]{font-size:12px!important}
+        .tab-content button{font-size:13px!important;font-weight:800!important}
+        #tab-apps .bg-white.rounded-\[20px\],#tab-quotes .bg-white.rounded-\[20px\],#tab-jobs .bg-white.rounded-\[20px\]{border-radius:26px!important}
+        #tab-apps table,#tab-quotes table,#tab-jobs table{border-collapse:separate;border-spacing:0 2px}
+        #tab-apps tbody tr,#tab-quotes tbody tr,#tab-jobs tbody tr{background:#fff;box-shadow:0 6px 18px rgba(15,23,42,.035)}
+        #tab-apps tbody tr:hover,#tab-quotes tbody tr:hover,#tab-jobs tbody tr:hover{background:#f8fbff!important;transform:translateY(-1px);transition:.18s ease}
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 h-screen flex overflow-hidden">
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-6 right-6 z-[300] pointer-events-none translate-x-[150%] opacity-0 transition-all duration-500">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 min-w-[300px]">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-check"></i></div>
+            <div class="flex-1"><p id="toast-msg" class="text-sm font-medium">Job Closed!</p><p class="text-[11px] text-white/60">Action completed</p></div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-[300px] bg-slate-900 text-white flex flex-col h-full z-30 flex-shrink-0 fixed lg:static inset-y-0 left-0 -translate-x-full lg:translate-x-0 transition-transform duration-300 border-r border-slate-800">
+        <div class="h-[72px] px-6 border-b border-slate-800 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white shadow border border-slate-100 flex items-center justify-center overflow-hidden p-1.5">
+                    <img src="assets/images/logo_icon.jpeg" alt="Phoenix Logo" class="w-full h-full object-contain">
+                </div>
+                <span class="text-[22px] font-heading font-extrabold tracking-tight text-primary">PHOENIX</span>
+            </div>
+            <button class="lg:hidden w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center" onclick="toggleSidebar()"><i class="fas fa-times text-xs"></i></button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-6 px-4 space-y-6">
+            <div>
+                <p class="px-3 mb-3 text-[10px] font-bold tracking-[0.16em] text-slate-500 uppercase">Main</p>
+                <ul class="space-y-1.5" id="sidebar-nav">
+                    <li><button data-tab="tab-overview" class="sidebar-btn active w-full flex items-center gap-3 px-4 py-3.5 bg-primary text-white rounded-2xl font-semibold shadow-lg shadow-blue-900/20 transition text-left"><i class="fas fa-th-large w-5 text-center"></i> Dashboard <span class="ml-auto w-2 h-2 rounded-full bg-white/60"></span></button></li>
+                    <li><button data-tab="tab-analytics" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl font-medium transition text-left"><i class="fas fa-chart-line w-5 text-center"></i> Analytics</button></li>
+                </ul>
+            </div>
+            <div>
+                <p class="px-3 mb-3 text-[10px] font-bold tracking-[0.16em] text-slate-500 uppercase">Management</p>
+                <ul class="space-y-1.5">
+                    <li><button data-tab="tab-crm" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl font-medium transition text-left"><i class="fas fa-columns w-5 text-center"></i> CRM Pipeline <span id="nav-badge-crm" class="ml-auto bg-blue-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">0</span></button></li>
+                    <li><button data-tab="tab-apps" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl font-medium transition text-left"><i class="fas fa-briefcase w-5 text-center"></i> All Applications</button></li>
+                    <li><button data-tab="tab-quotes" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl font-medium transition text-left"><i class="fas fa-envelope w-5 text-center"></i> Quote Requests</button></li>
+                </ul>
+            </div>
+            <div>
+                <p class="px-3 mb-3 text-[10px] font-bold tracking-[0.16em] text-slate-500 uppercase">Moderation</p>
+                <ul class="space-y-1.5">
+                    <li><button data-tab="tab-jobs" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-2xl font-medium transition text-left"><i class="fas fa-gavel w-5 text-center"></i> Active Jobs <span class="ml-auto text-[10px] bg-red-500/20 text-red-300 px-2 py-0.5 rounded-full">Moderate</span></button></li>
+                </ul>
+            </div>
+
+            <!-- Live Stats Mini -->
+            <div class="mx-1 p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur">
+                <div class="flex items-center justify-between mb-3"><p class="text-[11px] font-bold tracking-widest uppercase text-white/50">Live System</p><span class="flex items-center gap-1.5 text-[10px] font-bold text-emerald-300"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> LIVE</span></div>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-slate-400">API</span><span class="text-emerald-300 font-bold">Operational</span></div>
+                    <div class="flex justify-between"><span class="text-slate-400">Last sync</span><span id="last-sync" class="text-white font-medium">Just now</span></div>
+                    <div class="h-1.5 bg-white/10 rounded-full overflow-hidden mt-2"><div class="h-full bg-gradient-to-r from-emerald-400 to-blue-400 rounded-full animate-pulse" style="width:85%"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-blue-600 flex items-center justify-center text-white font-bold shadow">A</div>
+                <div class="flex-1 min-w-0"><p class="text-sm font-semibold truncate">System Admin</p><p id="admin-email-display" class="text-[11px] text-slate-400" data-user="info" data-domain="phoenixinfse.com">info<span style="display:none">x</span>&#64;phoenixinfse.com</p></div>
+            </div>
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-white/5 rounded-xl transition text-sm"><i class="fas fa-arrow-right-from-bracket w-5 text-center"></i> Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+        <header class="h-[72px] bg-white/80 glass border-b border-slate-200 flex items-center justify-between px-6 lg:px-8 z-20 flex-shrink-0">
+            <div class="flex items-center gap-4">
+                <button class="lg:hidden w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center" onclick="toggleSidebar()"><i class="fas fa-bars text-sm"></i></button>
+                <div>
+                    <h2 class="font-heading font-bold text-[18px] lg:text-[20px] text-slate-900 leading-tight">Phoenix Command Center</h2>
+                    <p class="text-[12px] text-slate-500 hidden lg:flex items-center gap-2"><span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span> Unified live analytics • <span id="header-time">--:--</span></p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-2 bg-slate-100 rounded-full px-4 h-10 border border-slate-200 focus-within:bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/10 transition">
+                    <i class="fas fa-search text-slate-400 text-sm"></i>
+                    <input id="global-search" type="text" placeholder="Search leads, jobs, candidates..." class="bg-transparent outline-none text-sm w-[240px] placeholder:text-slate-400" oninput="globalSearch(this.value)">
+                </div>
+                <button onclick="refreshAll()" class="h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-black flex items-center gap-2 shadow"><i class="fas fa-rotate text-[10px]"></i> Sync All</button>
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-blue-600 text-white flex items-center justify-center font-bold shadow">A</div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 lg:p-8 bg-[#f8fafc] space-y-8">
+
+            <!-- TAB OVERVIEW / DASHBOARD -->
+            <div id="tab-overview" class="tab-content block space-y-8">
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="group bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft hover:shadow-medium hover:-translate-y-1 transition-all">
+                        <div class="flex justify-between items-start mb-4"><div class="w-12 h-12 rounded-2xl bg-blue-50 text-primary flex items-center justify-center text-xl"><i class="fas fa-envelope"></i></div><span class="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-1 rounded-full flex items-center gap-1"><span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span> LIVE</span></div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Quote Requests</p>
+                        <h3 class="text-[32px] font-heading font-bold mt-1" id="stat-inq">0</h3>
+                        <p class="text-xs text-slate-500 mt-2 flex items-center gap-1"><i class="fas fa-arrow-trend-up text-emerald-500"></i> Total inquiries from CRM + contact forms</p>
+                    </div>
+                    <div class="group bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft hover:shadow-medium hover:-translate-y-1 transition-all">
+                        <div class="flex justify-between items-start mb-4"><div class="w-12 h-12 rounded-2xl bg-orange-50 text-secondary flex items-center justify-center text-xl"><i class="fas fa-briefcase"></i></div><span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-1 rounded-full" id="badge-apps">+0 today</span></div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Applications</p>
+                        <h3 class="text-[32px] font-heading font-bold mt-1" id="stat-apps">0</h3>
+                        <div class="mt-3 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div id="bar-apps" class="h-full bg-secondary rounded-full transition-all" style="width:0%"></div></div>
+                    </div>
+                    <div class="group bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft hover:shadow-medium hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4"><i class="fas fa-user-graduate"></i></div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Candidates</p>
+                        <h3 class="text-[32px] font-heading font-bold mt-1" id="stat-cand">0</h3>
+                        <p class="text-xs text-slate-500 mt-2">Registered job seekers</p>
+                    </div>
+                    <div class="group bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft hover:shadow-medium hover:-translate-y-1 transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4"><i class="fas fa-building"></i></div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Employers</p>
+                        <h3 class="text-[32px] font-heading font-bold mt-1" id="stat-emp">0</h3>
+                        <p class="text-xs text-slate-500 mt-2">Companies hiring</p>
+                    </div>
+                </div>
+
+                <!-- Charts + Pipeline Preview -->
+                <div class="grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft">
+                        <div class="flex justify-between items-center mb-6"><h3 class="font-heading font-bold">CRM Funnel Analytics</h3><span class="text-[11px] font-bold bg-slate-900 text-white px-3 py-1 rounded-full">Real-time</span></div>
+                        <div class="h-[280px]"><canvas id="chart-funnel"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft">
+                        <h3 class="font-heading font-bold mb-6">Conversion Overview</h3>
+                        <div class="space-y-5" id="conversion-stats">
+                            <div><div class="flex justify-between text-xs mb-1"><span>Lead → Contacted</span><span id="conv-1" class="font-bold">0%</span></div><div class="h-2 bg-slate-100 rounded-full"><div id="conv-bar-1" class="h-full bg-blue-500 rounded-full transition-all" style="width:0%"></div></div></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span>Contacted → Quoted</span><span id="conv-2" class="font-bold">0%</span></div><div class="h-2 bg-slate-100 rounded-full"><div id="conv-bar-2" class="h-full bg-amber-500 rounded-full transition-all" style="width:0%"></div></div></div>
+                            <div><div class="flex justify-between text-xs mb-1"><span>Quoted → Won</span><span id="conv-3" class="font-bold">0%</span></div><div class="h-2 bg-slate-100 rounded-full"><div id="conv-bar-3" class="h-full bg-emerald-500 rounded-full transition-all" style="width:0%"></div></div></div>
+                            <div class="pt-4 border-t"><div class="flex justify-between items-center p-3 rounded-xl bg-slate-900 text-white"><div><p class="text-[11px] uppercase tracking-widest text-white/50">Win Rate</p><p id="win-rate" class="text-xl font-bold">0%</p></div><span class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center"><i class="fas fa-trophy text-amber-400"></i></span></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft">
+                        <h3 class="font-heading font-bold mb-4">Applications Trend (7 days)</h3>
+                        <div class="h-[220px]"><canvas id="chart-apps"></canvas></div>
+                    </div>
+                    <div class="bg-white rounded-[20px] border border-slate-100 p-6 shadow-soft">
+                        <div class="flex justify-between items-center mb-4"><h3 class="font-heading font-bold">Live Activity Feed</h3><span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span></div>
+                        <div id="activity-feed" class="space-y-3 max-h-[220px] overflow-y-auto text-sm">
+                            <p class="text-slate-400 text-xs py-8 text-center">Waiting for live updates...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB ANALYTICS -->
+            <div id="tab-analytics" class="tab-content hidden space-y-6">
+                <div class="flex justify-between items-center"><h3 class="font-heading font-bold text-2xl">Advanced Analytics</h3><button onclick="refreshAll()" class="h-9 px-4 rounded-full bg-slate-900 text-white text-xs font-bold">Refresh</button></div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-[20px] border p-6 shadow-soft"><h4 class="font-bold text-sm mb-4">Platform Growth</h4><div class="h-[200px]"><canvas id="chart-growth"></canvas></div></div>
+                    <div class="bg-white rounded-[20px] border p-6 shadow-soft"><h4 class="font-bold text-sm mb-4">Job Status</h4><div class="h-[200px]"><canvas id="chart-jobs-status"></canvas></div></div>
+                    <div class="bg-slate-900 text-white rounded-[20px] p-6 relative overflow-hidden"><div class="absolute -right-10 -top-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div><h4 class="font-bold relative">Insight</h4><p class="text-sm text-white/70 mt-3 leading-relaxed relative" id="analytics-insight">Loading insights...</p><div class="mt-6 grid grid-cols-2 gap-3 relative"><div class="bg-white/10 rounded-xl p-3 border border-white/10"><p class="text-[10px] uppercase tracking-widest text-white/50">Avg. hire time</p><p class="font-bold mt-1" id="avg-hire-time">Live data</p></div><div class="bg-white/10 rounded-xl p-3 border border-white/10"><p class="text-[10px] uppercase tracking-widest text-white/50">Top source</p><p class="font-bold mt-1" id="top-source">Website</p></div></div></div>
+                </div>
+            </div>
+
+            <!-- TAB CRM -->
+            <div id="tab-crm" class="tab-content hidden space-y-6">
+                <div class="bg-white rounded-[20px] border border-slate-100 shadow-soft overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-wrap gap-4 justify-between items-center bg-gradient-to-r from-white to-slate-50">
+                        <div><h3 class="font-heading font-bold text-lg flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm"><i class="fas fa-columns"></i></span> CRM Lead Pipeline <span class="ml-2 text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-1 rounded-full font-bold flex items-center gap-1 inline-flex"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span> REAL-TIME</span></h3><p class="text-xs text-slate-500 mt-1 ml-10">Drag leads across stages – auto-syncs every 15s. Manage quotes, chatbot, contact forms.</p></div>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center gap-2 bg-slate-100 rounded-full px-4 h-10 border"><i class="fas fa-search text-slate-400 text-xs"></i><input id="search-leads" type="text" placeholder="Search leads..." class="bg-transparent outline-none text-xs w-[160px]" oninput="filterLeads(this.value)"></div>
+                            <select id="filter-source" class="h-10 px-3 rounded-full border text-xs font-semibold bg-white" onchange="filterLeadsBySource(this.value)"><option value="all">All Sources</option><option value="Quote Form">Quote Form</option><option value="Contact Form">Contact</option><option value="WhatsApp">WhatsApp</option><option value="AI Chat">AI Chat</option></select>
+                            <button onclick="loadLeads()" class="h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center gap-2"><i class="fas fa-rotate text-[10px]"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="p-6 overflow-x-auto bg-slate-50/50">
+                        <div class="flex gap-4 min-w-[1000px]">
+                            <div class="flex-1 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                                <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-3"><h4 class="font-bold text-sm text-slate-700 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px]"><i class="fas fa-inbox"></i></span> New</h4><span class="bg-slate-900 text-white px-2.5 py-1 rounded-full text-[11px] font-bold" id="count-new">0</span></div>
+                                <div id="kanban-new" class="space-y-3 min-h-[300px]"></div>
+                            </div>
+                            <div class="flex-1 bg-blue-50/50 rounded-2xl p-4 border border-blue-100 shadow-sm">
+                                <div class="flex justify-between items-center border-b border-blue-100 pb-3 mb-3"><h4 class="font-bold text-sm text-blue-800">Contacted</h4><span class="bg-blue-600 text-white px-2.5 py-1 rounded-full text-[11px] font-bold" id="count-contacted">0</span></div>
+                                <div id="kanban-contacted" class="space-y-3 min-h-[300px]"></div>
+                            </div>
+                            <div class="flex-1 bg-amber-50/50 rounded-2xl p-4 border border-amber-100 shadow-sm">
+                                <div class="flex justify-between items-center border-b border-amber-100 pb-3 mb-3"><h4 class="font-bold text-sm text-amber-800">Quoted</h4><span class="bg-amber-500 text-white px-2.5 py-1 rounded-full text-[11px] font-bold" id="count-quoted">0</span></div>
+                                <div id="kanban-quoted" class="space-y-3 min-h-[300px]"></div>
+                            </div>
+                            <div class="flex-1 bg-emerald-50/50 rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                                <div class="flex justify-between items-center border-b border-emerald-100 pb-3 mb-3"><h4 class="font-bold text-sm text-emerald-800">Won</h4><span class="bg-emerald-600 text-white px-2.5 py-1 rounded-full text-[11px] font-bold" id="count-won">0</span></div>
+                                <div id="kanban-won" class="space-y-3 min-h-[300px]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB APPLICATIONS -->
+            <div id="tab-apps" class="tab-content hidden">
+                <div class="bg-white rounded-[20px] border border-slate-100 shadow-soft overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-wrap justify-between items-center gap-4 bg-slate-50/50">
+                        <div><h3 class="font-heading font-bold text-lg">Platform Applications Log</h3><p class="text-xs text-slate-500 mt-1">Read-only • Employers change statuses • Real-time sync</p></div>
+                        <div class="flex gap-2">
+                            <input id="search-apps" type="text" placeholder="Search candidate, job..." class="h-10 px-4 rounded-full border border-slate-200 bg-white text-xs w-[200px]" oninput="filterApplications(this.value)">
+                            <button onclick="loadApplications()" class="h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold"><i class="fas fa-rotate mr-1"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-slate-50 text-[11px] text-slate-500 uppercase tracking-widest border-b"><th class="p-4 font-semibold">Candidate</th><th class="p-4 font-semibold">Job & Company</th><th class="p-4 font-semibold">Date Applied</th><th class="p-4 font-semibold">Employer Status</th><th class="p-4 font-semibold text-right">Action</th></tr></thead>
+                            <tbody class="text-sm" id="admin-apps-table"><tr><td colspan="5" class="p-8 text-center text-slate-400">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB JOBS -->
+            <div id="tab-jobs" class="tab-content hidden">
+                <div class="bg-white rounded-[20px] border border-slate-100 shadow-soft overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-white to-red-50/30">
+                        <div><h3 class="font-heading font-bold text-lg flex items-center gap-2"><span class="w-8 h-8 rounded-lg bg-red-500 text-white flex items-center justify-center text-sm"><i class="fas fa-gavel"></i></span> Active Jobs Moderation</h3><p class="text-xs text-slate-500 mt-1">Close spam or fraudulent postings platform-wide • Real-time</p></div>
+                        <button onclick="loadJobs()" class="h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold"><i class="fas fa-rotate mr-1"></i> Refresh</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-slate-50 text-[11px] text-slate-500 uppercase tracking-widest border-b"><th class="p-4 font-semibold">Job Title</th><th class="p-4 font-semibold">Employer</th><th class="p-4 font-semibold">Date Posted</th><th class="p-4 font-semibold text-right">Moderation</th></tr></thead>
+                            <tbody class="text-sm" id="admin-jobs-table"><tr><td colspan="4" class="p-8 text-center text-slate-400">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB QUOTES -->
+            <div id="tab-quotes" class="tab-content hidden">
+                <div class="bg-white rounded-[20px] border border-slate-100 shadow-soft overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center"><h3 class="font-heading font-bold text-lg">Website Quote Requests</h3><button onclick="loadQuotes()" class="h-10 px-5 rounded-full bg-slate-900 text-white text-xs font-bold">Refresh</button></div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead><tr class="bg-slate-50 text-[11px] text-slate-500 uppercase tracking-widest border-b"><th class="p-4 font-semibold">Name & Contact</th><th class="p-4 font-semibold">Service Required</th><th class="p-4 font-semibold">Message</th><th class="p-4 font-semibold">Date</th></tr></thead>
+                            <tbody class="text-sm" id="admin-inquiries-table"><tr><td colspan="4" class="p-8 text-center text-slate-400">Loading...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+<script>
+// --- Helpers ---
+function getHeaders(){ return { 'Content-Type':'application/json', 'Authorization':'Bearer '+(localStorage.getItem('token')||'') }; }
+if(typeof API_HEADERS==='undefined'){ window.API_HEADERS=getHeaders; }
+function checkAuth(){ if(!localStorage.getItem('token')){ window.location.href='index.html'; return false; } return true; }
+function logout(){ localStorage.clear(); window.location.href='index.html'; }
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+let toastTimer=null;
+function showToast(msg){
+    const t=document.getElementById('toast');
+    if(toastTimer) clearTimeout(toastTimer);
+    document.getElementById('toast-msg').textContent=msg;
+    t.classList.remove('translate-x-[150%]','opacity-0');
+    t.classList.add('translate-x-0','opacity-100');
+    toastTimer=setTimeout(()=>{
+        t.classList.add('translate-x-[150%]','opacity-0');
+        t.classList.remove('translate-x-0','opacity-100');
+    },5000);
+}
+function showTab(tabId){
+    document.querySelectorAll('.tab-content').forEach(el=>{ el.classList.add('hidden'); el.classList.remove('block'); });
+    const target=document.getElementById(tabId);
+    if(target){ target.classList.remove('hidden'); target.classList.add('block'); }
+    document.querySelectorAll('.sidebar-btn').forEach(b=>{
+        b.classList.remove('bg-primary','text-white','shadow-lg');
+        b.classList.add('text-slate-400');
+    });
+    const active=document.querySelector(`.sidebar-btn[data-tab="${tabId}"]`);
+    if(active){ active.classList.remove('text-slate-400'); active.classList.add('bg-primary','text-white','shadow-lg'); }
+    if(window.innerWidth<1024) document.getElementById('sidebar').classList.add('-translate-x-full');
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
+function formatDate(d){ try{ return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return '—'; } }
+
+document.addEventListener('DOMContentLoaded', ()=>{
+    const adminEmailEl=document.getElementById('admin-email-display');
+    if(adminEmailEl) adminEmailEl.textContent=(adminEmailEl.dataset.user||'info')+'@'+(adminEmailEl.dataset.domain||'phoenixinfse.com');
+    document.querySelectorAll('[data-tab]').forEach(btn=>{
+        btn.addEventListener('click', ()=> showTab(btn.getAttribute('data-tab')));
+    });
+    // header time
+    setInterval(()=>{ const el=document.getElementById('header-time'); if(el) el.textContent=new Date().toLocaleTimeString(); },1000);
+});
+
+// --- Global Search ---
+function globalSearch(q){
+    if(!q) return;
+    const lower=q.toLowerCase();
+    // search leads if CRM tab visible, etc. For now filter all tables
+    filterLeads(q);
+    filterApplications(q);
+}
+
+// --- State ---
+let allLeadsCache=[];
+let allAppsCache=[];
+let latestAdminStats={};
+let chartFunnel=null, chartApps=null, chartGrowth=null, chartJobsStatus=null;
+
+function refreshAll(){
+    loadStats(); loadLeads(); loadApplications(); loadJobs(); loadQuotes();
+    document.getElementById('last-sync').textContent=new Date().toLocaleTimeString();
+    showToast('Synced live data');
+}
+
+// --- Stats ---
+async function loadStats(){
+    try{
+        const res=await fetch('/api/admin/dashboard-stats',{ headers: getHeaders() });
+        const data=await res.json();
+        if(data.success){
+            latestAdminStats=data.stats||{};
+            document.getElementById('stat-inq').textContent=latestAdminStats.inquiries||0;
+            document.getElementById('stat-apps').textContent=latestAdminStats.applications||0;
+            document.getElementById('stat-cand').textContent=latestAdminStats.candidates||0;
+            document.getElementById('stat-emp').textContent=latestAdminStats.employers||0;
+            document.getElementById('badge-apps').textContent='+'+(latestAdminStats.todayApplications||0)+' today';
+            document.getElementById('bar-apps').style.width=Math.min(100, (latestAdminStats.applications||0)*12)+'%';
+            const avgEl=document.getElementById('avg-hire-time'); if(avgEl) avgEl.textContent=(latestAdminStats.statuses?.hired||0)+' hired';
+            const sourceEl=document.getElementById('top-source'); if(sourceEl) sourceEl.textContent=(latestAdminStats.leads||0)+' leads';
+            const insight=document.getElementById('analytics-insight');
+            if(insight){ insight.textContent=`Live platform totals: ${latestAdminStats.candidates||0} candidates, ${latestAdminStats.employers||0} employers, ${latestAdminStats.activeJobs||0} active jobs, and ${latestAdminStats.applications||0} active applications. Pipeline: ${latestAdminStats.statuses?.underReview||0} under review, ${latestAdminStats.statuses?.shortlisted||0} shortlisted, ${latestAdminStats.statuses?.interviewing||0} interviewing, ${latestAdminStats.statuses?.hired||0} hired.`; }
+            // push to activity feed
+            pushActivity(`Synced: ${latestAdminStats.inquiries||0} inquiries, ${latestAdminStats.applications||0} active applications, ${latestAdminStats.activeJobs||0} active jobs`);
+        }
+    }catch(e){}
+}
+
+// --- Leads (CRM) ---
+async function loadLeads(){
+    try{
+        const res=await fetch('/api/admin/leads',{ headers: getHeaders() });
+        const data=await res.json();
+        ['new','contacted','quoted','won'].forEach(s=>{
+            const el=document.getElementById('kanban-'+s);
+            if(el) el.innerHTML='';
+            const cnt=document.getElementById('count-'+s);
+            if(cnt) cnt.textContent='0';
+        });
+        allLeadsCache = data.leads||[];
+        document.getElementById('nav-badge-crm').textContent=allLeadsCache.length;
+
+        if(data.success && data.leads.length>0){
+            const counts={ new:0, contacted:0, quoted:0, won:0, lost:0 };
+            // for analytics
+            const funnelCounts={ New:0, Contacted:0, Quoted:0, Won:0, Lost:0 };
+
+            data.leads.forEach(lead=>{
+                // FIX: If status is Lost, remove from pipeline (don't show in any column)
+                if(lead.status === 'Lost'){
+                    counts.lost = (counts.lost||0)+1;
+                    if(funnelCounts['Lost']!==undefined) funnelCounts['Lost']++; else funnelCounts['Lost']=1;
+                    // Do not render Lost leads in Kanban – they are archived/removed as requested
+                    return;
+                }
+
+                const statusKey=(lead.status||'New').toLowerCase();
+                const colId = document.getElementById('kanban-'+statusKey) ? statusKey : 'new';
+                if(counts[colId]!==undefined) counts[colId]++; else counts[colId]=1;
+                if(funnelCounts[lead.status]!==undefined) funnelCounts[lead.status]++; else funnelCounts[lead.status]=1;
+
+                const col=document.getElementById('kanban-'+colId);
+                if(!col) return;
+                col.innerHTML+=`
+                <div class="kanban-card bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-xs">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="font-bold text-slate-800 text-[13px]">${escapeHtml(lead.name||'Unknown')}</span>
+                        <span class="text-[10px] bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full font-medium">${escapeHtml(lead.source||'Web')}</span>
+                    </div>
+                    <p class="text-primary font-semibold mb-1 flex items-center gap-1"><i class="fas fa-tag text-[10px]"></i> ${escapeHtml(lead.serviceName||lead.service||'General Inquiry')}</p>
+                    <p class="text-slate-500 mb-1 text-[11px]"><i class="fas fa-envelope mr-1"></i> ${escapeHtml(lead.email||'—')} ${lead.phone? ' • '+escapeHtml(lead.phone):''}</p>
+                    <p class="text-slate-600 mb-3 line-clamp-2 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg p-2" title="${escapeHtml(lead.message||'')}">${escapeHtml(lead.message||'No message')}</p>
+                    <div class="flex gap-2">
+                        <select onchange="updateLeadStatus('${lead._id}', this.value)" class="flex-1 h-8 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-semibold outline-none focus:border-primary">
+                            <option value="New" ${lead.status==='New'?'selected':''}>New</option>
+                            <option value="Contacted" ${lead.status==='Contacted'?'selected':''}>Contacted</option>
+                            <option value="Quoted" ${lead.status==='Quoted'?'selected':''}>Quoted</option>
+                            <option value="Won" ${lead.status==='Won'?'selected':''}>Won</option>
+                            <option value="Lost" ${lead.status==='Lost'?'selected':''}>Lost</option>
+                        </select>
+                        <span class="h-8 w-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-[10px]">${new Date(lead.date).toLocaleDateString().slice(0,5)}</span>
+                    </div>
+                </div>`;
+            });
+            Object.keys(counts).forEach(k=>{
+                const el=document.getElementById('count-'+k);
+                if(el) el.textContent=counts[k]||0;
+            });
+
+            // Update charts
+            updateFunnelChart(funnelCounts);
+            updateConversion(funnelCounts);
+            pushActivity(`${data.leads.length} leads loaded – Funnel: ${funnelCounts.New||0} New, ${funnelCounts.Won||0} Won`);
+        } else {
+            updateFunnelChart({New:0, Contacted:0, Quoted:0, Won:0, Lost:0});
+        }
+    }catch(e){ console.error(e); }
+}
+window.updateLeadStatus=async function(id,newStatus){
+    try{
+        await fetch(`/api/admin/leads/${id}/status`,{ method:'PATCH', headers: getHeaders(), body: JSON.stringify({ status:newStatus }) });
+        if(newStatus === 'Lost'){
+            showToast('Lead archived (Lost) – removed from pipeline');
+        }else{
+            showToast('Lead moved to '+newStatus);
+        }
+        // Small delay so user sees the change, then reload which will hide Lost leads
+        setTimeout(()=> loadLeads(), newStatus==='Lost' ? 600 : 100);
+    }catch(e){
+        showToast('Failed to update lead');
+    }
+};
+function filterLeads(q){
+    const query=q.toLowerCase();
+    document.querySelectorAll('.kanban-card').forEach(card=>{
+        const txt=card.textContent.toLowerCase();
+        card.style.display= txt.includes(query) ? '' : 'none';
+    });
+}
+function filterLeadsBySource(source){
+    if(source==='all'){ document.querySelectorAll('.kanban-card').forEach(c=>c.style.display=''); return; }
+    document.querySelectorAll('.kanban-card').forEach(card=>{
+        const has=card.textContent.includes(source);
+        card.style.display= has ? '' : 'none';
+    });
+}
+
+// --- Analytics Charts ---
+function updateFunnelChart(counts){
+    const ctx=document.getElementById('chart-funnel');
+    if(!ctx) return;
+    const data=[counts.New||0, counts.Contacted||0, counts.Quoted||0, counts.Won||0, counts.Lost||0];
+    if(chartFunnel) chartFunnel.destroy();
+    chartFunnel=new Chart(ctx,{ type:'bar', data:{ labels:['New','Contacted','Quoted','Won','Lost'], datasets:[{ label:'Leads', data, backgroundColor:['#e2e8f0','#3b82f6','#f59e0b','#10b981','#ef4444'], borderRadius:8, barThickness:32 }]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#f1f5f9' } }, x:{ grid:{display:false} } } } });
+}
+function updateConversion(counts){
+    const total = (counts.New||0)+(counts.Contacted||0)+(counts.Quoted||0)+(counts.Won||0)+(counts.Lost||0) || 1;
+    const newC=counts.New||0, cont=counts.Contacted||0, quot=counts.Quoted||0, won=counts.Won||0;
+    const c1 = total? Math.round((cont+quot+won)/total*100):0;
+    const c2 = (cont+quot+won)? Math.round(quot/(cont+quot+won||1)*100):0;
+    const c3 = (quot+won)? Math.round(won/(quot+won||1)*100):0;
+    const win = Math.round(won/total*100);
+    document.getElementById('conv-1').textContent=c1+'%'; document.getElementById('conv-bar-1').style.width=c1+'%';
+    document.getElementById('conv-2').textContent=c2+'%'; document.getElementById('conv-bar-2').style.width=c2+'%';
+    document.getElementById('conv-3').textContent=c3+'%'; document.getElementById('conv-bar-3').style.width=c3+'%';
+    document.getElementById('win-rate').textContent=win+'%';
+    // insight
+    const topSource = allLeadsCache.sort((a,b)=>0).length ? (allLeadsCache[0]?.source||'Website') : 'Website';
+    document.getElementById('top-source').textContent=topSource;
+    document.getElementById('analytics-insight').textContent= `You have ${total} total leads. ${won} marked Won (${win}% win rate). Focus on converting ${cont} contacted leads to quoted to boost revenue.`;
+}
+
+// --- Applications --- FIXED: Robust wiring + error handling + real-time
+async function loadApplications(){
+    const table=document.getElementById('admin-apps-table');
+    try{
+        const res=await fetch('/api/admin/applications',{ headers: getHeaders() });
+        if(!res.ok){
+            const errText=await res.text().catch(()=> '');
+            console.error('Admin apps API failed', res.status, errText);
+            if(res.status===401 || res.status===403){
+                table.innerHTML=`<tr><td colspan="5" class="p-8 text-center"><p class="text-sm font-bold text-red-600">Unauthorized – Admin token missing/expired</p><p class="text-xs text-slate-500 mt-1">Please log in again as System Admin. Your token may have expired.</p><button onclick="logout()" class="mt-3 h-8 px-4 rounded-full bg-slate-900 text-white text-xs font-bold">Re-Login</button></td></tr>`;
+                showToast('Admin auth failed – please login again');
+                return;
+            }
+            throw new Error('API '+res.status);
+        }
+        const data=await res.json();
+        console.log('Admin applications response:', data);
+        // table is already selected
+        table.innerHTML='';
+        allAppsCache=data.apps||[];
+
+        if(data.success && allAppsCache.length>0){
+            // For apps trend chart
+            const last7 = {};
+            allAppsCache.forEach(app=>{
+                const d=new Date(app.dateApplied).toLocaleDateString();
+                last7[d]=(last7[d]||0)+1;
+            });
+            updateAppsChart(last7);
+
+            allAppsCache.forEach(app=>{
+                const badgeClass = app.status==='Hired' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : (app.status==='Rejected' ? 'bg-red-50 text-red-700 border-red-200' : (app.status==='Shortlisted' ? 'bg-blue-50 text-blue-700 border-blue-200' : (app.status==='Withdrawn' ? 'bg-gray-100 text-gray-500 border-gray-200' : 'bg-amber-50 text-amber-700 border-amber-200')));
+                const resumeBtn = app.resumePath ? `<button onclick="viewResume('${app._id}', '${(app.resumePath||'').replace(/'/g,'') }')" class="h-8 px-3 rounded-full bg-slate-900 text-white text-[11px] font-bold hover:bg-black"><i class="fas fa-download mr-1"></i> Resume</button>` : `<span class="text-[10px] text-slate-400">No resume</span>`;
+                table.innerHTML+=`
+                <tr class="border-b hover:bg-slate-50/80 transition">
+                    <td class="p-4"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">${(app.candidateName||'CA').substring(0,2).toUpperCase()}</div><div><p class="font-semibold text-slate-800 text-[13px]">${escapeHtml(app.candidateName||'Unknown')}</p><p class="text-[11px] text-slate-500">${escapeHtml(app.candidateEmail||app.candidateId||'No Email')}</p></div></div></td>
+                    <td class="p-4"><p class="font-semibold text-primary text-[13px]">${escapeHtml(app.jobTitle||'Untitled Job')}</p><p class="text-[11px] text-slate-500">${escapeHtml(app.companyName||'Unknown Company')}</p></td>
+                    <td class="p-4 text-slate-500 text-xs">${formatDate(app.dateApplied)}</td>
+                    <td class="p-4"><span class="px-3 py-1 rounded-full border text-[11px] font-bold ${badgeClass}">${escapeHtml(app.status||'Under Review')}</span></td>
+                    <td class="p-4 text-right">${resumeBtn}</td>
+                </tr>`;
+            });
+            pushActivity(`${allAppsCache.length} applications loaded – latest: ${escapeHtml(allAppsCache[0]?.candidateName||'candidate')}`);
+        } else {
+            table.innerHTML=`
+            <tr><td colspan="5" class="p-12 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-4"><i class="fas fa-inbox text-xl text-slate-400"></i></div>
+                <p class="text-sm font-bold text-slate-700">No applications found</p>
+                <p class="text-xs text-slate-500 mt-2 max-w-md mx-auto leading-relaxed">This is wired correctly. Applications appear here <b>instantly</b> when a candidate clicks <b>Apply Now</b> on a job. If you just posted a job, ask a candidate (or yourself with a candidate account) to apply. The count also updates in Stats and Live Activity Feed in real-time.</p>
+                <div class="mt-4 flex justify-center gap-2">
+                    <button onclick="loadApplications()" class="h-9 px-4 rounded-full bg-slate-900 text-white text-xs font-bold"><i class="fas fa-rotate mr-1"></i> Refresh Now</button>
+                    <button data-tab="tab-jobs" onclick="showTab('tab-jobs')" class="h-9 px-4 rounded-full bg-white border text-xs font-bold">View Jobs</button>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-4">API: GET /api/admin/applications – returns ${allAppsCache.length} records (checked at ${new Date().toLocaleTimeString()})</p>
+            </td></tr>`;
+            updateAppsChart({});
+        }
+    }catch(e){
+        console.error('loadApplications error', e);
+        table.innerHTML=`<tr><td colspan="5" class="p-8 text-center"><p class="text-sm font-bold text-red-600">Failed to load applications</p><p class="text-xs text-slate-500 mt-1">${escapeHtml(e.message||'Network error')}. Check console and that you are logged in as admin.</p><button onclick="loadApplications()" class="mt-3 h-8 px-4 rounded-full bg-slate-900 text-white text-xs">Retry</button></td></tr>`;
+        showToast('Failed to load applications');
+    }
+}
+function filterApplications(q){
+    const lower=q.toLowerCase();
+    const rows=document.querySelectorAll('#admin-apps-table tr');
+    rows.forEach(r=>{
+        r.style.display = r.textContent.toLowerCase().includes(lower) ? '' : 'none';
+    });
+}
+function updateAppsChart(last7){
+    const ctx=document.getElementById('chart-apps');
+    if(!ctx) return;
+    const labels=Object.keys(last7).slice(-7);
+    const values=labels.map(l=>last7[l]);
+    if(chartApps) chartApps.destroy();
+    chartApps=new Chart(ctx,{ type:'line', data:{ labels, datasets:[{ label:'Applications', data:values, borderColor:'#1E3A8A', backgroundColor:'rgba(30,58,138,0.1)', fill:true, tension:0.4, borderWidth:2 }]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#f1f5f9' } }, x:{ grid:{display:false} } } } });
+}
+
+// --- Jobs ---
+async function loadJobs(){
+    try{
+        const res=await fetch('/api/jobs',{ headers: getHeaders() });
+        const data=await res.json();
+        const table=document.getElementById('admin-jobs-table');
+        table.innerHTML='';
+        if(data.success && data.jobs.length>0){
+            const statusCounts={ Active:0, Closed:0 };
+            data.jobs.forEach(j=>{ if(statusCounts[j.status]!==undefined) statusCounts[j.status]++; else statusCounts[j.status]=1; });
+            updateJobsStatusChart(statusCounts);
+
+            data.jobs.forEach(job=>{
+                table.innerHTML+=`
+                <tr class="border-b hover:bg-slate-50 transition">
+                    <td class="p-4"><p class="font-semibold text-[13px]">${escapeHtml(job.title)}</p><p class="text-[11px] text-slate-500">${(job.skills||[]).slice(0,3).join(', ')}</p></td>
+                    <td class="p-4 text-slate-600 text-xs"><div class="flex items-center gap-2"><div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center font-bold text-[10px]">${(job.employerName||'CO').substring(0,2).toUpperCase()}</div>${escapeHtml(job.employerName)}</div></td>
+                    <td class="p-4 text-slate-500 text-xs">${formatDate(job.datePosted)}</td>
+                    <td class="p-4 text-right"><button onclick="closeJob('${job._id}')" class="h-8 px-3 rounded-full bg-red-50 text-red-600 border border-red-200 text-[11px] font-bold hover:bg-red-100"><i class="fas fa-ban mr-1"></i> Takedown</button></td>
+                </tr>`;
+            });
+        } else {
+            table.innerHTML='<tr><td colspan="4" class="p-8 text-center text-slate-400">No active jobs</td></tr>';
+            updateJobsStatusChart({Active:0, Closed:0});
+        }
+    }catch(e){}
+}
+window.closeJob=async function(id){
+    if(!confirm('Administratively close this job?')) return;
+    try{
+        await fetch(`/api/admin/jobs/${id}/close`,{ method:'PATCH', headers: getHeaders() });
+        showToast('Job closed');
+        loadJobs();
+        pushActivity(`Job ${id.slice(-6)} closed by admin`);
+    }catch(e){}
+};
+function updateJobsStatusChart(counts){
+    const ctx=document.getElementById('chart-jobs-status');
+    if(!ctx) return;
+    if(chartJobsStatus) chartJobsStatus.destroy();
+    chartJobsStatus=new Chart(ctx,{ type:'doughnut', data:{ labels:Object.keys(counts), datasets:[{ data:Object.values(counts), backgroundColor:['#10b981','#64748b','#3b82f6','#f59e0b'], borderWidth:0 }]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{ size:11 } } } } } });
+    // growth chart
+    const gCtx=document.getElementById('chart-growth');
+    if(gCtx){
+        if(chartGrowth) chartGrowth.destroy();
+        chartGrowth=new Chart(gCtx,{ type:'bar', data:{ labels:['Candidates','Employers','Jobs','Apps'], datasets:[{ label:'Count', data:[document.getElementById('stat-cand').textContent||0, document.getElementById('stat-emp').textContent||0, (latestAdminStats.activeJobs||0), document.getElementById('stat-apps').textContent||0], backgroundColor:['#10b981','#8b5cf6','#3b82f6','#f97316'], borderRadius:6 }]}, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{ beginAtZero:true } } } });
+    }
+}
+
+// --- Quotes --- FIXED: Merge Contacts + Leads for real-time display
+async function loadQuotes(){
+    try{
+        const [contactsRes, leadsRes] = await Promise.allSettled([
+            fetch('/api/admin/contacts',{ headers: getHeaders() }),
+            fetch('/api/admin/leads',{ headers: getHeaders() })
+        ]);
+
+        let contacts = [];
+        let leadsAsContacts = [];
+
+        if(contactsRes.status==='fulfilled' && contactsRes.value.ok){
+            const data = await contactsRes.value.json();
+            if(data.success) contacts = data.contacts || [];
+        }
+        if(leadsRes.status==='fulfilled' && leadsRes.value.ok){
+            const data = await leadsRes.value.json();
+            if(data.success){
+                // Convert leads that came from Quote Form / Contact Form into quote-like rows
+                leadsAsContacts = (data.leads||[]).filter(l=> 
+                    (l.source && (l.source.toLowerCase().includes('quote') || l.source.toLowerCase().includes('contact'))) ||
+                    l.serviceName
+                ).map(l=>({
+                    name: l.name,
+                    email: l.email,
+                    phone: l.phone,
+                    service: l.serviceName || l.service || 'General Inquiry',
+                    message: l.message,
+                    date: l.date,
+                    _isLead: true,
+                    _source: l.source
+                }));
+            }
+        }
+
+        const merged = [...contacts, ...leadsAsContacts].sort((a,b)=> new Date(b.date) - new Date(a.date));
+        const table=document.getElementById('admin-inquiries-table');
+        table.innerHTML='';
+
+        if(merged.length>0){
+            merged.forEach(c=>{
+                const sourceBadge = c._isLead ? `<span class="ml-2 text-[9px] px-1.5 py-0.5 rounded-full bg-purple-50 text-purple-600 border border-purple-100">${escapeHtml(c._source||'Lead')}</span>` : '';
+                table.innerHTML+=`
+                <tr class="border-b hover:bg-slate-50">
+                    <td class="p-4"><p class="font-semibold text-[13px]">${escapeHtml(c.name||'—')} ${sourceBadge}</p><p class="text-[11px] text-slate-500">${escapeHtml(c.email||'')} ${c.phone? '• '+escapeHtml(c.phone):''}</p></td>
+                    <td class="p-4 text-xs"><span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 font-medium">${escapeHtml(c.service||'General')}</span></td>
+                    <td class="p-4 text-xs text-slate-600 max-w-[280px] truncate" title="${escapeHtml(c.message||'')}">${escapeHtml(c.message||'-')}</td>
+                    <td class="p-4 text-[11px] text-slate-500">${formatDate(c.date)}</td>
+                </tr>`;
+            });
+            pushActivity(`${merged.length} quote requests (contacts + leads) synced`);
+        } else {
+            table.innerHTML='<tr><td colspan="4" class="p-8 text-center text-slate-400 text-sm">No quote requests found. Submit via Send Message form – it will appear here instantly after fix.</td></tr>';
+        }
+    }catch(e){ console.error(e); }
+}
+
+// --- Resume View ---
+window.viewResume=async function(appId, resumePath){
+    if(!resumePath){ alert('No resume'); return; }
+    try{ await fetch(`/api/resume-viewed/${appId}`,{ method:'POST', headers: getHeaders() }); }catch(e){}
+    if(/^https?:\/\//i.test(resumePath)){ window.open(resumePath,'_blank'); return; }
+    let safe=resumePath.replace(/\\/g,'/'); if(!safe.startsWith('/')) safe='/'+safe;
+    try{
+        const r=await fetch(safe,{ headers: getHeaders() });
+        if(!r.ok) throw new Error('Missing');
+        const blob=await r.blob(); const url=URL.createObjectURL(blob); window.open(url,'_blank'); setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }catch(err){ alert('Failed to load resume'); }
+};
+
+function pushActivity(text){
+    const feed=document.getElementById('activity-feed');
+    if(!feed) return;
+    if(feed.textContent.includes('Waiting')) feed.innerHTML='';
+    const time=new Date().toLocaleTimeString();
+    const item=document.createElement('div');
+    item.className='flex gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100';
+    item.innerHTML=`<span class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center flex-shrink-0"><i class="fas fa-bolt text-[10px]"></i></span><div class="flex-1 min-w-0"><p class="text-xs leading-relaxed">${escapeHtml(text)}</p><p class="text-[10px] text-slate-400 mt-1">${time}</p></div>`;
+    feed.prepend(item);
+    // keep 8 items
+    while(feed.children.length>8) feed.removeChild(feed.lastChild);
+}
+
+// --- Init ---
+document.addEventListener('DOMContentLoaded', ()=>{
+    if(!checkAuth()) return;
+    refreshAll();
+    // Real-time polling every 15s
+    setInterval(()=>{ loadStats(); loadLeads(); loadApplications(); loadJobs(); }, 15000);
+    setInterval(()=>{ document.getElementById('last-sync').textContent=new Date().toLocaleTimeString(); },1000);
+});
+</script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a1d0cf8f8b1cfb88',t:'MTc4NDM3MDYyMw=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

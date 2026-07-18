@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin-login.html
+Disallow: /admin.html
+Disallow: /employer-dashboard.html
+Disallow: /candidate-dashboard.html
+Sitemap: https://www.phoenixinfse.com/sitemap.xml

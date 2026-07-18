@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Authentication | Phoenix Infraub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1E3A8A', secondary: '#F97316', dark: '#1F2937', light: '#F9FAFB' },
+                    fontFamily: { sans: ['Inter', 'sans-serif'], heading: ['Poppins', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-900 font-sans text-dark min-h-screen flex items-center justify-center relative overflow-hidden">
+    
+    <!-- Background Design -->
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-primary rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-secondary rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-10 relative z-10 mx-4">
+        
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 bg-gray-50 rounded-xl p-2 mb-4 shadow-sm border border-gray-100 flex items-center justify-center">
+                <img src="assets/images/logo_icon.jpeg" alt="Phoenix Logo" class="h-10 w-auto object-contain">
+            </div>
+            <h2 class="text-2xl font-heading font-extrabold text-gray-900 tracking-tight">System Admin</h2>
+            <p class="text-sm text-gray-500 mt-1">Authorized Personnel Only</p>
+        </div>
+
+        <form id="admin-login-form" class="space-y-5">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Master Email</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <input type="email" id="admin-email" required class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition text-sm text-gray-800" placeholder="admin@phoenixinfse.com">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Master Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <input type="password" id="admin-password" required class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition text-sm text-gray-800" placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-primary hover:bg-blue-800 text-white font-heading font-bold py-3.5 rounded-lg shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-0.5 mt-4">
+                Authenticate
+            </button>
+            <p id="admin-login-status" class="mt-4 text-sm font-semibold text-center hidden"></p>
+        </form>
+
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center">
+            <a href="index.html" class="text-xs text-gray-500 hover:text-primary transition font-medium"><i class="fas fa-arrow-left mr-1"></i> Return to Public Site</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('admin-email').value;
+            const password = document.getElementById('admin-password').value;
+            const status = document.getElementById('admin-login-status');
+            const btn = e.target.querySelector('button');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            status.classList.add('hidden');
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.role === 'admin') {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.role);
+                    status.textContent = 'Authentication successful. Entering portal...';
+                    status.className = 'mt-4 text-sm font-semibold text-center text-green-600';
+                    status.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'admin.html';
+                    }, 1000);
+                } else {
+                    status.textContent = 'Access Denied. Invalid credentials or insufficient privileges.';
+                    status.className = 'mt-4 text-sm font-semibold text-center text-red-600';
+                    status.classList.remove('hidden');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Authenticate';
+                }
+            } catch (err) {
+                status.textContent = 'Server connection error.';
+                status.className = 'mt-4 text-sm font-semibold text-center text-red-600';
+                status.classList.remove('hidden');
+                btn.disabled = false;
+                btn.innerHTML = 'Authenticate';
+            }
+        });
+    </script>
+</body>
+</html>
