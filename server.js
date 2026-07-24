@@ -91,6 +91,10 @@ const pageFiles = new Set([
     'admin.html',
     'admin-login.html',
     'reset-password.html',
+
+    'phoenix-infrahub-services.html',
+    'phoenix-hr-services.html',
+
     'service-recruitment.html',
     'service-manpower.html',
     'service-payroll.html',
@@ -101,6 +105,7 @@ const pageFiles = new Set([
     'service-graphic-design.html',
     'service-video-editing.html',
     'service-website-development.html',
+
     'robots.txt',
     'sitemap.xml'
 ]);
